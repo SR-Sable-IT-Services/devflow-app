@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import '../../l10n/l10n.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -92,6 +94,7 @@ class _CertsState extends ConsumerState<CertificatesScreen> {
 
   Future<void> _share(Certificate c) async {
     setState(() => _busy = c.number);
+    final verifyText = context.l10n.verifyLine(c.verifyUrl);
     try {
       final f = await ref
           .read(certificateRepositoryProvider)
@@ -100,7 +103,7 @@ class _CertsState extends ConsumerState<CertificatesScreen> {
         ShareParams(
           files: [XFile(f.path, mimeType: 'application/pdf')],
           subject: c.courseTitle,
-          text: 'Verify: ${c.verifyUrl}',
+          text: verifyText,
         ),
       );
     } catch (e) {
@@ -114,9 +117,9 @@ class _CertsState extends ConsumerState<CertificatesScreen> {
   Widget build(BuildContext context) {
     if (ref.watch(authProvider).value == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Certificates')),
+        appBar: AppBar(title: Text(context.l10n.certificates)),
         body: SignInPrompt(
-          message: 'Sign in to see your certificates.',
+          message: context.l10n.signInToSeeCertificates,
           onSignIn: () => goToLogin(context),
         ),
       );
@@ -124,10 +127,10 @@ class _CertsState extends ConsumerState<CertificatesScreen> {
     final list = ref.watch(certificatesProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Certificates'),
+        title: Text(context.l10n.certificates),
         actions: [
           IconButton(
-            tooltip: 'Verify a certificate',
+            tooltip: context.l10n.verifyACertificate,
             icon: const Icon(Icons.fact_check_outlined),
             onPressed: () => context.push('/verify'),
           ),
@@ -140,8 +143,8 @@ class _CertsState extends ConsumerState<CertificatesScreen> {
         data: (l) => l.isEmpty
             ? EmptyState(
                 icon: Icons.workspace_premium_outlined,
-                message: 'Finish a course to earn your first certificate.',
-                actionLabel: 'Browse courses',
+                message: context.l10n.noCertificatesYet,
+                actionLabel: context.l10n.browseCourses,
                 onAction: () => context.go('/explore'),
               )
             : RefreshIndicator(
@@ -170,7 +173,7 @@ class _CertsState extends ConsumerState<CertificatesScreen> {
                                   ),
                                 )
                               : IconButton(
-                                  tooltip: 'Download or share PDF',
+                                  tooltip: context.l10n.downloadOrSharePdf,
                                   icon: const Icon(Icons.ios_share),
                                   onPressed: () => _share(c),
                                 ),

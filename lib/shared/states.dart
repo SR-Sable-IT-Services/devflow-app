@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/l10n.dart';
 import '../core/api/api_exception.dart';
+import 'widgets.dart' show errorText;
 
 /// Grey placeholder rows that pulse. Used instead of a spinner for lists
 /// (a spinner is only for sub-second inline waits). Pulsing stops when the OS
@@ -105,7 +106,7 @@ class ErrorState extends StatelessWidget {
   Widget build(BuildContext context) {
     final offline =
         error is ApiException &&
-        (error as ApiException).message.startsWith('No connection');
+        (error as ApiException).kind == ApiErrorKind.offline;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -120,12 +121,7 @@ class ErrorState extends StatelessWidget {
                 color: Theme.of(context).colorScheme.outline,
               ),
               const SizedBox(height: 12),
-              Text(
-                error is ApiException
-                    ? (error as ApiException).message
-                    : context.l10n.errorGeneric,
-                textAlign: TextAlign.center,
-              ),
+              Text(errorText(error, context), textAlign: TextAlign.center),
               if (onRetry != null) ...[
                 const SizedBox(height: 16),
                 OutlinedButton(

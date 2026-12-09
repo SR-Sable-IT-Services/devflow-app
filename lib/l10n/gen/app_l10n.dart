@@ -573,6 +573,714 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Try again'**
   String get tryAgain;
+
+  /// No description provided for @deleteAccountQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccountQuestion;
+
+  /// No description provided for @deleteAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently removes your profile and learning progress. Payment records are kept as the law requires. This cannot be undone.'**
+  String get deleteAccountBody;
+
+  /// No description provided for @deletePasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password (leave empty if you use Google or Apple)'**
+  String get deletePasswordLabel;
+
+  /// No description provided for @keepAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep my account'**
+  String get keepAccount;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccount;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account was deleted.'**
+  String get accountDeleted;
+
+  /// No description provided for @deletionUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deletion is not available yet. Email support and we will remove it.'**
+  String get deletionUnavailable;
+
+  /// No description provided for @signInToManageProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to manage your profile.'**
+  String get signInToManageProfile;
+
+  /// No description provided for @editProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get editProfile;
+
+  /// No description provided for @changePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get changePassword;
+
+  /// No description provided for @certificates.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificates'**
+  String get certificates;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @profilePhotoOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo of {name}'**
+  String profilePhotoOf(String name);
+
+  /// No description provided for @profileUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile updated'**
+  String get profileUpdated;
+
+  /// No description provided for @photoUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo updated'**
+  String get photoUpdated;
+
+  /// No description provided for @signInToEditProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to edit your profile.'**
+  String get signInToEditProfile;
+
+  /// No description provided for @uploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading…'**
+  String get uploading;
+
+  /// No description provided for @changePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get changePhoto;
+
+  /// No description provided for @emailCannotChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email cannot be changed here.'**
+  String get emailCannotChange;
+
+  /// No description provided for @saving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get saving;
+
+  /// No description provided for @saveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get saveChanges;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed'**
+  String get passwordChanged;
+
+  /// No description provided for @currentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get currentPassword;
+
+  /// No description provided for @currentPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password is required'**
+  String get currentPasswordRequired;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPassword;
+
+  /// No description provided for @passwordHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'8 to 100 characters'**
+  String get passwordHelper;
+
+  /// No description provided for @confirmNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm new password'**
+  String get confirmNewPassword;
+
+  /// No description provided for @socialNoPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in with Google or Apple and never set a password? Use \"Forgot password\" on the sign-in screen to create one.'**
+  String get socialNoPassword;
+
+  /// No description provided for @passwordResetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset. Sign in with your new password.'**
+  String get passwordResetDone;
+
+  /// No description provided for @resetLinkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset link or code from your email'**
+  String get resetLinkLabel;
+
+  /// No description provided for @pasteLinkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the link from the email, or its code'**
+  String get pasteLinkHint;
+
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @signInToSeeNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to see your notifications.'**
+  String get signInToSeeNotifications;
+
+  /// No description provided for @markAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all read'**
+  String get markAllRead;
+
+  /// No description provided for @allCaughtUp.
+  ///
+  /// In en, this message translates to:
+  /// **'You are all caught up.'**
+  String get allCaughtUp;
+
+  /// No description provided for @signInToSeeCertificates.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to see your certificates.'**
+  String get signInToSeeCertificates;
+
+  /// No description provided for @verifyACertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify a certificate'**
+  String get verifyACertificate;
+
+  /// No description provided for @noCertificatesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish a course to earn your first certificate.'**
+  String get noCertificatesYet;
+
+  /// No description provided for @downloadOrSharePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Download or share PDF'**
+  String get downloadOrSharePdf;
+
+  /// No description provided for @verifyLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify: {url}'**
+  String verifyLine(String url);
+
+  /// No description provided for @enterCertNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a certificate number like CERT-3F9A1B2C4D5E'**
+  String get enterCertNumber;
+
+  /// No description provided for @certNumberOrLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate number or link'**
+  String get certNumberOrLink;
+
+  /// No description provided for @verify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get verify;
+
+  /// No description provided for @validCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid certificate'**
+  String get validCertificate;
+
+  /// No description provided for @notFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found'**
+  String get notFound;
+
+  /// No description provided for @awardedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Awarded to {name}'**
+  String awardedTo(String name);
+
+  /// No description provided for @forCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'For {course}'**
+  String forCourse(String course);
+
+  /// No description provided for @issuedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued {date}'**
+  String issuedOn(String date);
+
+  /// No description provided for @certNotExists.
+  ///
+  /// In en, this message translates to:
+  /// **'No certificate with this number exists. Check it and try again.'**
+  String get certNotExists;
+
+  /// No description provided for @courseComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Course complete'**
+  String get courseComplete;
+
+  /// No description provided for @youFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'You finished the course!'**
+  String get youFinished;
+
+  /// No description provided for @certReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Your certificate for {course} is ready.'**
+  String certReady(String course);
+
+  /// No description provided for @preparingCert.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing your certificate…'**
+  String get preparingCert;
+
+  /// No description provided for @certStillPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Your certificate is still being prepared.'**
+  String get certStillPreparing;
+
+  /// No description provided for @viewCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'View certificate'**
+  String get viewCertificate;
+
+  /// No description provided for @shareCompletion.
+  ///
+  /// In en, this message translates to:
+  /// **'I completed {course} on Dev Flow Academy!'**
+  String shareCompletion(String course);
+
+  /// No description provided for @share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share;
+
+  /// No description provided for @checkAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get checkAgain;
+
+  /// No description provided for @backToMyLearning.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to my learning'**
+  String get backToMyLearning;
+
+  /// No description provided for @course.
+  ///
+  /// In en, this message translates to:
+  /// **'Course'**
+  String get course;
+
+  /// No description provided for @startLearning.
+  ///
+  /// In en, this message translates to:
+  /// **'Start learning'**
+  String get startLearning;
+
+  /// No description provided for @completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get completed;
+
+  /// No description provided for @lesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson'**
+  String get lesson;
+
+  /// No description provided for @writingSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing summary…'**
+  String get writingSummary;
+
+  /// No description provided for @askForSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for a summary'**
+  String get askForSummary;
+
+  /// No description provided for @takeTheQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the quiz'**
+  String get takeTheQuiz;
+
+  /// No description provided for @openFromCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this lesson from its course to track your progress.'**
+  String get openFromCourse;
+
+  /// No description provided for @previous.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get previous;
+
+  /// No description provided for @nextLessonButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Next lesson'**
+  String get nextLessonButton;
+
+  /// No description provided for @markCompleteContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark complete & continue'**
+  String get markCompleteContinue;
+
+  /// No description provided for @aiSummaryDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'AI summary (draft, not yet reviewed)'**
+  String get aiSummaryDraft;
+
+  /// No description provided for @summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get summary;
+
+  /// No description provided for @lessonTypeVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get lessonTypeVideo;
+
+  /// No description provided for @lessonTypeQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz'**
+  String get lessonTypeQuiz;
+
+  /// No description provided for @lessonTypeCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get lessonTypeCode;
+
+  /// No description provided for @lessonTypeDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Document'**
+  String get lessonTypeDocument;
+
+  /// No description provided for @lessonTypeReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading'**
+  String get lessonTypeReading;
+
+  /// No description provided for @passMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Pass mark: {percent}%'**
+  String passMark(int percent);
+
+  /// No description provided for @attemptsAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempts allowed: {count}'**
+  String attemptsAllowed(int count);
+
+  /// No description provided for @suggestedTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested time: {count} min'**
+  String suggestedTime(int count);
+
+  /// No description provided for @shortAnswerNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Short-answer questions are not marked automatically and count as incorrect.'**
+  String get shortAnswerNote;
+
+  /// No description provided for @starting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting…'**
+  String get starting;
+
+  /// No description provided for @startQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Start quiz'**
+  String get startQuiz;
+
+  /// No description provided for @selectAllThatApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all that apply'**
+  String get selectAllThatApply;
+
+  /// No description provided for @yourAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer'**
+  String get yourAnswer;
+
+  /// No description provided for @submitting.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitting…'**
+  String get submitting;
+
+  /// No description provided for @submitUnanswered.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit ({count} unanswered)'**
+  String submitUnanswered(int count);
+
+  /// No description provided for @submitAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit answers'**
+  String get submitAnswers;
+
+  /// No description provided for @passedMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Passed (pass mark {percent}%)'**
+  String passedMark(int percent);
+
+  /// No description provided for @notPassedMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Not passed yet (pass mark {percent}%)'**
+  String notPassedMark(int percent);
+
+  /// No description provided for @pointsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{score} of {max} points'**
+  String pointsOf(num score, num max);
+
+  /// No description provided for @continueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueLabel;
+
+  /// No description provided for @maintenanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We will be right back'**
+  String get maintenanceTitle;
+
+  /// No description provided for @maintenanceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Dev Flow Academy is down for maintenance. Please try again soon.'**
+  String get maintenanceBody;
+
+  /// No description provided for @updateRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Update required'**
+  String get updateRequired;
+
+  /// No description provided for @updateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Please update Dev Flow Academy to keep learning.'**
+  String get updateBody;
+
+  /// No description provided for @update.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get update;
+
+  /// No description provided for @paymentConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payment is confirmed. You are enrolled.'**
+  String get paymentConfirmed;
+
+  /// No description provided for @sessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session expired. Please sign in again.'**
+  String get sessionExpired;
+
+  /// No description provided for @imageUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Image unavailable'**
+  String get imageUnavailable;
+
+  /// No description provided for @openAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Open attachment'**
+  String get openAttachment;
+
+  /// No description provided for @interactiveContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Interactive content'**
+  String get interactiveContent;
+
+  /// No description provided for @bestOnWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'This part is best viewed on the web.'**
+  String get bestOnWeb;
+
+  /// No description provided for @copyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get copyCode;
+
+  /// No description provided for @copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get copied;
+
+  /// No description provided for @watchVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch video'**
+  String get watchVideo;
+
+  /// No description provided for @errorOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Check your internet and try again.'**
+  String get errorOffline;
+
+  /// No description provided for @errorRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests. Please try again in a moment.'**
+  String get errorRateLimited;
+
+  /// No description provided for @errorBadCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Email or password is incorrect.'**
+  String get errorBadCredentials;
+
+  /// No description provided for @errorAccountLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is locked or inactive. Please contact support.'**
+  String get errorAccountLocked;
+
+  /// No description provided for @errorPhotoUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not upload that photo. Use a JPG, PNG, WebP or GIF under 5 MB.'**
+  String get errorPhotoUpload;
+
+  /// No description provided for @errorGoogleSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in failed.'**
+  String get errorGoogleSignIn;
+
+  /// No description provided for @errorAppleSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple sign-in failed.'**
+  String get errorAppleSignIn;
+
+  /// No description provided for @errorNoQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'This lesson has no quiz yet.'**
+  String get errorNoQuiz;
+
+  /// No description provided for @errorEnrollForQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Enroll in this course to take the quiz.'**
+  String get errorEnrollForQuiz;
+
+  /// No description provided for @errorAvatarType.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a JPG, PNG, WebP or GIF image.'**
+  String get errorAvatarType;
+
+  /// No description provided for @errorAvatarTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'That photo is over 5 MB. Choose a smaller one.'**
+  String get errorAvatarTooBig;
+
+  /// No description provided for @errorAvatarEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'That file is empty.'**
+  String get errorAvatarEmpty;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

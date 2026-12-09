@@ -1,4 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../l10n/l10n.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/api_exception.dart';
@@ -53,7 +56,12 @@ class _QuizState extends ConsumerState<QuizScreen> {
     try {
       final repo = ref.read(learningRepositoryProvider);
       final quizzes = await repo.quizzesForLesson(widget.lessonId);
-      if (quizzes.isEmpty) throw ApiException('This lesson has no quiz yet.');
+      if (quizzes.isEmpty) {
+        throw ApiException(
+          'This lesson has no quiz yet.',
+          kind: ApiErrorKind.noQuiz,
+        );
+      }
       final qs = await repo.questions(quizzes.first.id);
       if (!mounted) return;
       setState(() {
@@ -73,7 +81,10 @@ class _QuizState extends ConsumerState<QuizScreen> {
           .read(courseRepositoryProvider)
           .enrollment(widget.courseId);
       if (enrollment == null) {
-        throw ApiException('Enroll in this course to take the quiz.');
+        throw ApiException(
+          'Enroll in this course to take the quiz.',
+          kind: ApiErrorKind.enrollForQuiz,
+        );
       }
       final id = await ref
           .read(learningRepositoryProvider)
@@ -127,7 +138,7 @@ class _QuizState extends ConsumerState<QuizScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(_quiz?.title ?? 'Quiz')),
+    appBar: AppBar(title: Text(_quiz?.title ?? context.l10n.lessonTypeQuiz)),
     body: _loading
         ? const SkeletonList(count: 4, height: 80)
         : _error != null
@@ -149,21 +160,18 @@ class _QuizState extends ConsumerState<QuizScreen> {
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: 8),
-        Text('Pass mark: ${q.passingScore}%'),
-        Text('Attempts allowed: ${q.maxAttempts}'),
+        Text(context.l10n.passMark(q.passingScore)),
+        Text(context.l10n.attemptsAllowed(q.maxAttempts)),
         if (q.timeLimitMinutes != null)
-          Text('Suggested time: ${q.timeLimitMinutes} min'),
+          Text(context.l10n.suggestedTime(q.timeLimitMinutes!)),
         if (_questions.any((x) => x.kind == QuestionKind.shortAnswer)) ...[
           const SizedBox(height: 8),
-          const Text(
-            'Short-answer questions are not marked automatically and count '
-            'as incorrect.',
-          ),
+          Text(context.l10n.shortAnswerNote),
         ],
         const SizedBox(height: 24),
         FilledButton(
           onPressed: _busy ? null : _start,
-          child: Text(_busy ? 'Starting…' : 'Start quiz'),
+          child: Text(_busy ? context.l10n.starting : context.l10n.startQuiz),
         ),
       ],
     );
@@ -180,15 +188,15 @@ class _QuizState extends ConsumerState<QuizScreen> {
             style: Theme.of(context).textTheme.titleSmall,
           ),
           if (_questions[i].multi)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 2),
-              child: Text('Select all that apply'),
+              child: Text(context.l10n.selectAllThatApply),
             ),
           if (_questions[i].kind == QuestionKind.shortAnswer)
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: TextField(
-                decoration: const InputDecoration(labelText: 'Your answer'),
+                decoration: InputDecoration(labelText: context.l10n.yourAnswer),
                 onChanged: (v) => setState(() => _text[_questions[i].id] = v),
               ),
             )
@@ -200,10 +208,10 @@ class _QuizState extends ConsumerState<QuizScreen> {
           onPressed: _busy ? null : _submit,
           child: Text(
             _busy
-                ? 'Submitting…'
+                ? context.l10n.submitting
                 : unanswered > 0
-                ? 'Submit ($unanswered unanswered)'
-                : 'Submit answers',
+                ? context.l10n.submitUnanswered(unanswered)
+                : context.l10n.submitAnswers,
           ),
         ),
       ],
@@ -249,11 +257,11 @@ class _QuizState extends ConsumerState<QuizScreen> {
         Center(
           child: Text(
             r.passed
-                ? 'Passed (pass mark ${_quiz!.passingScore}%)'
-                : 'Not passed yet (pass mark ${_quiz!.passingScore}%)',
+                ? context.l10n.passedMark(_quiz!.passingScore)
+                : context.l10n.notPassedMark(_quiz!.passingScore),
           ),
         ),
-        Center(child: Text('${r.score} of ${r.maxScore} points')),
+        Center(child: Text(context.l10n.pointsOf(r.score, r.maxScore))),
         const SizedBox(height: 20),
         if (r.passed && widget.onPassed != null)
           FilledButton(
@@ -261,11 +269,11 @@ class _QuizState extends ConsumerState<QuizScreen> {
               Navigator.of(context).pop();
               widget.onPassed!();
             },
-            child: const Text('Continue'),
+            child: Text(context.l10n.continueLabel),
           ),
         OutlinedButton(
           onPressed: () => setState(() => _stage = _Stage.intro),
-          child: const Text('Try again'),
+          child: Text(context.l10n.tryAgain),
         ),
         const SizedBox(height: 16),
         for (final q in r.questions)

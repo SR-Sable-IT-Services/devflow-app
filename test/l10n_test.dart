@@ -3,6 +3,9 @@ import 'dart:io';
 
 import 'package:devflow_academy/app.dart';
 import 'package:devflow_academy/core/api/api_client.dart';
+import 'package:devflow_academy/core/api/api_exception.dart';
+import 'package:devflow_academy/shared/states.dart';
+import 'package:devflow_academy/shared/widgets.dart';
 import 'package:devflow_academy/core/app_state.dart';
 import 'package:devflow_academy/core/providers.dart';
 import 'package:devflow_academy/core/storage/token_store.dart';
@@ -225,5 +228,90 @@ void main() {
         await _end(t);
       });
     }
+  });
+
+  group('error messages', () {
+    final hi = lookupAppL10n(const Locale('hi'));
+
+    test(
+      'messages the app wrote are translated; server text is not touched',
+      () {
+        expect(
+          errorText(ApiException('x', kind: ApiErrorKind.offline)),
+          'No connection. Check your internet and try again.',
+        );
+        expect(
+          errorText(ApiException('x', kind: ApiErrorKind.badCredentials)),
+          'Email or password is incorrect.',
+        );
+        expect(
+          errorText(Exception('boom')),
+          'Something went wrong. Please try again.',
+        );
+        // The server's own message is shown exactly as received.
+        expect(
+          errorText(ApiException('Reset token has expired.', statusCode: 400)),
+          'Reset token has expired.',
+        );
+        expect(hi.errorOffline, isNot(contains('No connection')));
+      },
+    );
+
+    testWidgets('an offline error screen is Hindi, with the right icon', (
+      t,
+    ) async {
+      await t.pumpWidget(
+        MaterialApp(
+          locale: const Locale('hi'),
+          supportedLocales: const [Locale('en'), Locale('hi')],
+          localizationsDelegates: const [
+            AppL10n.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          home: Scaffold(
+            body: ErrorState(
+              ApiException('No connection', kind: ApiErrorKind.offline),
+              onRetry: () {},
+            ),
+          ),
+        ),
+      );
+      expect(find.text(hi.errorOffline), findsOneWidget);
+      expect(find.text(hi.tryAgain), findsOneWidget);
+      expect(find.byIcon(Icons.wifi_off), findsOneWidget);
+    });
+  });
+
+  test('no hard-coded English is left in screens', () {
+    // Screens and widgets must take their words from context.l10n. The
+    // services (repositories, api client) keep English `message`s for logs and
+    // tests; those carry an ApiErrorKind and are translated by errorText().
+    final files = [
+      for (final f in Directory('lib').listSync(recursive: true))
+        if (f is File &&
+            f.path.endsWith('.dart') &&
+            !f.path.contains('lib/l10n/') &&
+            RegExp(
+              r'(_screens?|certificates|course_card|content_blocks|remote_config|states|widgets|player_screens|app)\.dart$',
+            ).hasMatch(f.path))
+          f,
+    ];
+    expect(files, isNotEmpty);
+    final literal = RegExp(
+      r"(Text\((const )?'[A-Za-z]|(label|labelText|helperText|tooltip|message|actionLabel|hintText|title): *'[A-Za-z]|^\s+'[A-Z][a-z][^']{3,}'[,)])",
+      multiLine: true,
+    );
+    final offenders = [
+      for (final f in files)
+        for (final m in literal.allMatches(f.readAsStringSync()))
+          // Messages inside ApiException(...) carry a kind and are translated
+          // by errorText().
+          if (!f
+              .readAsStringSync()
+              .substring((m.start - 40).clamp(0, m.start), m.start)
+              .contains('ApiException('))
+            '${f.path}: ${m[0]!.trim()}',
+    ];
+    expect(offenders, isEmpty, reason: offenders.join('\n'));
   });
 }

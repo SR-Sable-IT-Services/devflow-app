@@ -256,8 +256,8 @@ Offline lessons for enrolled courses with sync of completions, image resizing/CD
 layouts, localisation (English first, then Hindi if wanted), performance budget (cold start
 under 2.5 s mid-range Android), accessibility audit, app size.
 
-_Languages: English + Hindi set up, language picker in Settings, auth/welcome/settings/nav
-translated; the rest of the screens still to move (`docs/LOCALISATION.md`)._
+_Languages: English + Hindi for every screen, language picker in Settings (`docs/LOCALISATION.md`).
+Server-written messages and course content stay as received. Hindi text needs a native review._
 
 _Size: fonts 1.47 MB -> 0.34 MB, unused package removed, release script and budget tests added
 (`docs/APP_SIZE_AND_STARTUP.md`). Real APK size and cold start still need a device._

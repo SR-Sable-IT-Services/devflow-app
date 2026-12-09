@@ -154,7 +154,6 @@ class DevFlowApp extends ConsumerWidget {
   const DevFlowApp({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) => MaterialApp.router(
-    title: 'Dev Flow Academy',
     theme: buildTheme(Brightness.light),
     darkTheme: buildTheme(Brightness.dark),
     themeMode: ref.watch(themeModeProvider),
@@ -227,11 +226,8 @@ class _AppShellState extends ConsumerState<AppShell>
     for (final id in done) {
       ref.invalidate(enrollmentProvider(id));
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Your payment is confirmed. You are enrolled.'),
-      ),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(context.l10n.paymentConfirmed)));
   }
 
   @override
@@ -248,9 +244,9 @@ class _AppShellState extends ConsumerState<AppShell>
       ref.read(sessionExpiredNoticeProvider.notifier).state = false;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Your session expired. Please sign in again.'),
+          content: Text(context.l10n.sessionExpired),
           action: SnackBarAction(
-            label: 'Sign in',
+            label: context.l10n.signIn,
             onPressed: () => goToLogin(context),
           ),
         ),

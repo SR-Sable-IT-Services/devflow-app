@@ -1,4 +1,7 @@
 import 'package:flutter/foundation.dart';
+
+import '../../l10n/l10n.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -98,11 +101,9 @@ class AppGate extends ConsumerWidget {
     if (cfg.maintenance) {
       return _Blocked(
         icon: Icons.build_outlined,
-        title: 'We will be right back',
-        message:
-            cfg.maintenanceMessage ??
-            'Dev Flow Academy is down for maintenance. Please try again soon.',
-        actionLabel: 'Try again',
+        title: context.l10n.maintenanceTitle,
+        message: cfg.maintenanceMessage ?? context.l10n.maintenanceBody,
+        actionLabel: context.l10n.tryAgain,
         onAction: () => ref.invalidate(remoteConfigProvider),
       );
     }
@@ -110,9 +111,9 @@ class AppGate extends ConsumerWidget {
     if (version != null && cfg.requiresUpdate(version)) {
       return _Blocked(
         icon: Icons.system_update_outlined,
-        title: 'Update required',
-        message: 'Please update Dev Flow Academy to keep learning.',
-        actionLabel: cfg.storeUrl == null ? null : 'Update',
+        title: context.l10n.updateRequired,
+        message: context.l10n.updateBody,
+        actionLabel: cfg.storeUrl == null ? null : context.l10n.update,
         onAction: () => openExternal(cfg.storeUrl),
       );
     }

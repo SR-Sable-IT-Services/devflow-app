@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import '../../l10n/l10n.dart';
+
 // Parsing is deliberately tolerant: the backend DTOs were not available when
 // this was written, so each field accepts the likely spellings. If a real
 // response differs, fix it here and nowhere else.
@@ -27,19 +29,23 @@ class LessonItem {
   bool get isQuiz => type.toUpperCase() == 'QUIZ';
 
   /// "8 min" (rounded up) or null when the length is unknown.
-  String? get durationLabel {
+  String? durationLabelFor(AppL10n l) {
     final d = durationSeconds;
     if (d == null || d <= 0) return null;
-    return '${(d / 60).ceil()} min';
+    return l.minutesShort((d / 60).ceil());
   }
 
-  String get typeLabel => switch (type) {
-    'VIDEO' => 'Video',
-    'QUIZ' => 'Quiz',
-    'CODE' => 'Code',
-    'FILE' => 'Document',
-    _ => 'Reading',
+  String typeLabelFor(AppL10n l) => switch (type) {
+    'VIDEO' => l.lessonTypeVideo,
+    'QUIZ' => l.lessonTypeQuiz,
+    'CODE' => l.lessonTypeCode,
+    'FILE' => l.lessonTypeDocument,
+    _ => l.lessonTypeReading,
   };
+
+  /// English forms for code without a [BuildContext].
+  String? get durationLabel => durationLabelFor(englishL10n);
+  String get typeLabel => typeLabelFor(englishL10n);
 
   factory LessonItem.fromJson(Map<String, dynamic> j) => LessonItem(
     id: j['id'] as String,

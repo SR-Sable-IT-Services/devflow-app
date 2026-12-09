@@ -4,8 +4,25 @@ import '../l10n/l10n.dart';
 import '../core/api/api_exception.dart';
 import '../features/courses/course_models.dart';
 
-String errorText(Object e, [BuildContext? context]) =>
-    e is ApiException ? e.message : (context?.l10n ?? englishL10n).errorGeneric;
+String errorText(Object e, [BuildContext? context]) {
+  final l = context?.l10n ?? englishL10n;
+  if (e is! ApiException) return l.errorGeneric;
+  return switch (e.kind) {
+    ApiErrorKind.offline => l.errorOffline,
+    ApiErrorKind.rateLimited => l.errorRateLimited,
+    ApiErrorKind.badCredentials => l.errorBadCredentials,
+    ApiErrorKind.accountLocked => l.errorAccountLocked,
+    ApiErrorKind.photoUpload => l.errorPhotoUpload,
+    ApiErrorKind.googleSignIn => l.errorGoogleSignIn,
+    ApiErrorKind.appleSignIn => l.errorAppleSignIn,
+    ApiErrorKind.noQuiz => l.errorNoQuiz,
+    ApiErrorKind.enrollForQuiz => l.errorEnrollForQuiz,
+    ApiErrorKind.avatarType => l.errorAvatarType,
+    ApiErrorKind.avatarTooBig => l.errorAvatarTooBig,
+    ApiErrorKind.avatarEmpty => l.errorAvatarEmpty,
+    null => e.message, // the server's own words
+  };
+}
 
 void showMessage(BuildContext c, String m) =>
     ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(m)));

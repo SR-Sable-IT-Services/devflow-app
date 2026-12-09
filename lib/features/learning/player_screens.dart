@@ -1,4 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../l10n/l10n.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,7 +24,7 @@ class OutlineScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final outline = ref.watch(outlineProvider(courseId));
     return Scaffold(
-      appBar: AppBar(title: const Text('Course')),
+      appBar: AppBar(title: Text(context.l10n.course)),
       body: outline.when(
         loading: () => const SkeletonList(count: 4, height: 80),
         error: (e, _) => ErrorState(
@@ -40,7 +43,9 @@ class OutlineScreen extends ConsumerWidget {
                 onPressed: () =>
                     context.push('/lesson/${next.id}?course=$courseId'),
                 child: Text(
-                  o.done == 0 ? 'Start learning' : 'Continue learning',
+                  o.done == 0
+                      ? context.l10n.startLearning
+                      : context.l10n.continueLearning,
                 ),
               ),
             const SizedBox(height: 12),
@@ -65,9 +70,9 @@ class OutlineScreen extends ConsumerWidget {
                   title: Text(l.title),
                   subtitle: Text(
                     [
-                      l.typeLabel,
-                      ?l.durationLabel,
-                      if (o.completed.contains(l.id)) 'Completed',
+                      l.typeLabelFor(context.l10n),
+                      ?l.durationLabelFor(context.l10n),
+                      if (o.completed.contains(l.id)) context.l10n.completed,
                     ].join(' · '),
                   ),
                   onTap: () => context.push('/lesson/${l.id}?course=$courseId'),
@@ -159,7 +164,7 @@ class _LessonState extends ConsumerState<LessonScreen> {
     final done = outline?.completed.contains(widget.lessonId) ?? false;
 
     return Scaffold(
-      appBar: AppBar(title: Text(lesson.value?.title ?? 'Lesson')),
+      appBar: AppBar(title: Text(lesson.value?.title ?? context.l10n.lesson)),
       body: lesson.when(
         loading: () => const SkeletonList(count: 4, height: 80),
         error: (e, _) => ErrorState(
@@ -183,7 +188,9 @@ class _LessonState extends ConsumerState<LessonScreen> {
                   onPressed: _summaryBusy ? null : _askSummary,
                   icon: const Icon(Icons.auto_awesome_outlined),
                   label: Text(
-                    _summaryBusy ? 'Writing summary…' : 'Ask for a summary',
+                    _summaryBusy
+                        ? context.l10n.writingSummary
+                        : context.l10n.askForSummary,
                   ),
                 ),
               ),
@@ -211,14 +218,12 @@ class _LessonState extends ConsumerState<LessonScreen> {
                     ),
                   ),
                 ),
-                child: const Text('Take the quiz'),
+                child: Text(context.l10n.takeTheQuiz),
               ),
             ],
             const SizedBox(height: 24),
             if (widget.courseId == null)
-              const Text(
-                'Open this lesson from its course to track your progress.',
-              )
+              Text(context.l10n.openFromCourse)
             else
               Row(
                 children: [
@@ -228,7 +233,7 @@ class _LessonState extends ConsumerState<LessonScreen> {
                         onPressed: () => context.pushReplacement(
                           '/lesson/${prev.id}?course=${widget.courseId}',
                         ),
-                        child: const Text('Previous'),
+                        child: Text(context.l10n.previous),
                       ),
                     ),
                   if (prev != null) const SizedBox(width: 12),
@@ -237,7 +242,9 @@ class _LessonState extends ConsumerState<LessonScreen> {
                     child: FilledButton(
                       onPressed: _busy ? null : () => _complete(outline),
                       child: Text(
-                        done ? 'Next lesson' : 'Mark complete & continue',
+                        done
+                            ? context.l10n.nextLessonButton
+                            : context.l10n.markCompleteContinue,
                       ),
                     ),
                   ),
@@ -262,7 +269,7 @@ class _SummaryCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            draft ? 'AI summary (draft, not yet reviewed)' : 'Summary',
+            draft ? context.l10n.aiSummaryDraft : context.l10n.summary,
             style: Theme.of(context).textTheme.labelLarge,
           ),
           const SizedBox(height: 6),

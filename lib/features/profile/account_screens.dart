@@ -1,4 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../l10n/l10n.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,7 +25,7 @@ class UserAvatar extends StatelessWidget {
       style: TextStyle(fontSize: radius * 0.8),
     );
     return Semantics(
-      label: 'Profile photo of ${user.fullName}',
+      label: context.l10n.profilePhotoOf(user.fullName),
       image: true,
       child: ExcludeSemantics(
         child: CircleAvatar(
@@ -92,7 +95,7 @@ class _EditProfileState extends ConsumerState<EditProfileScreen> {
           .updateName(_first.text, _last.text);
       ref.read(authProvider.notifier).setUser(u);
       if (mounted) {
-        showMessage(context, 'Profile updated');
+        showMessage(context, context.l10n.profileUpdated);
         context.pop();
       }
     } catch (e) {
@@ -111,7 +114,7 @@ class _EditProfileState extends ConsumerState<EditProfileScreen> {
           .read(profileRepositoryProvider)
           .uploadAvatar(photo.filename, photo.bytes);
       ref.read(authProvider.notifier).setUser(u);
-      if (mounted) showMessage(context, 'Photo updated');
+      if (mounted) showMessage(context, context.l10n.photoUpdated);
     } catch (e) {
       if (mounted) showMessage(context, errorText(e, context));
     } finally {
@@ -125,15 +128,15 @@ class _EditProfileState extends ConsumerState<EditProfileScreen> {
     _seed(user);
     if (user == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Edit profile')),
+        appBar: AppBar(title: Text(context.l10n.editProfile)),
         body: SignInPrompt(
-          message: 'Sign in to edit your profile.',
+          message: context.l10n.signInToEditProfile,
           onSignIn: () => goToLogin(context),
         ),
       );
     }
     return Scaffold(
-      appBar: AppBar(title: const Text('Edit profile')),
+      appBar: AppBar(title: Text(context.l10n.editProfile)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -143,7 +146,9 @@ class _EditProfileState extends ConsumerState<EditProfileScreen> {
             child: TextButton.icon(
               onPressed: _photoBusy ? null : _changePhoto,
               icon: const Icon(Icons.photo_camera_outlined),
-              label: Text(_photoBusy ? 'Uploading…' : 'Change photo'),
+              label: Text(
+                _photoBusy ? context.l10n.uploading : context.l10n.changePhoto,
+              ),
             ),
           ),
           const SizedBox(height: 16),
@@ -154,7 +159,9 @@ class _EditProfileState extends ConsumerState<EditProfileScreen> {
               children: [
                 TextFormField(
                   controller: _first,
-                  decoration: const InputDecoration(labelText: 'First name'),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.firstName,
+                  ),
                   textCapitalization: TextCapitalization.words,
                   autofillHints: const [AutofillHints.givenName],
                   validator: Validators.name,
@@ -163,7 +170,7 @@ class _EditProfileState extends ConsumerState<EditProfileScreen> {
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _last,
-                  decoration: const InputDecoration(labelText: 'Last name'),
+                  decoration: InputDecoration(labelText: context.l10n.lastName),
                   textCapitalization: TextCapitalization.words,
                   autofillHints: const [AutofillHints.familyName],
                   validator: Validators.name,
@@ -174,15 +181,17 @@ class _EditProfileState extends ConsumerState<EditProfileScreen> {
                 TextFormField(
                   initialValue: user.email,
                   enabled: false,
-                  decoration: const InputDecoration(
-                    labelText: 'Email',
-                    helperText: 'Your email cannot be changed here.',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.email,
+                    helperText: context.l10n.emailCannotChange,
                   ),
                 ),
                 const SizedBox(height: 24),
                 FilledButton(
                   onPressed: (_busy || !_changed) ? null : _save,
-                  child: Text(_busy ? 'Saving…' : 'Save changes'),
+                  child: Text(
+                    _busy ? context.l10n.saving : context.l10n.saveChanges,
+                  ),
                 ),
               ],
             ),
@@ -222,7 +231,7 @@ class _ChangePasswordState extends ConsumerState<ChangePasswordScreen> {
           .read(profileRepositoryProvider)
           .changePassword(_current.text, _next.text);
       if (mounted) {
-        showMessage(context, 'Password changed');
+        showMessage(context, context.l10n.passwordChanged);
         context.pop();
       }
     } catch (e) {
@@ -235,7 +244,7 @@ class _ChangePasswordState extends ConsumerState<ChangePasswordScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Change password')),
+    appBar: AppBar(title: Text(context.l10n.changePassword)),
     body: ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -247,20 +256,22 @@ class _ChangePasswordState extends ConsumerState<ChangePasswordScreen> {
                 controller: _current,
                 obscureText: true,
                 autofillHints: const [AutofillHints.password],
-                decoration: const InputDecoration(
-                  labelText: 'Current password',
+                decoration: InputDecoration(
+                  labelText: context.l10n.currentPassword,
                 ),
-                validator: (v) =>
-                    Validators.required(v, 'Current password is required'),
+                validator: (v) => Validators.required(
+                  v,
+                  context.l10n.currentPasswordRequired,
+                ),
               ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _next,
                 obscureText: true,
                 autofillHints: const [AutofillHints.newPassword],
-                decoration: const InputDecoration(
-                  labelText: 'New password',
-                  helperText: '8 to 100 characters',
+                decoration: InputDecoration(
+                  labelText: context.l10n.newPassword,
+                  helperText: context.l10n.passwordHelper,
                 ),
                 validator: Validators.newPassword,
                 autovalidateMode: AutovalidateMode.onUnfocus,
@@ -269,24 +280,23 @@ class _ChangePasswordState extends ConsumerState<ChangePasswordScreen> {
               TextFormField(
                 controller: _confirm,
                 obscureText: true,
-                decoration: const InputDecoration(
-                  labelText: 'Confirm new password',
+                decoration: InputDecoration(
+                  labelText: context.l10n.confirmNewPassword,
                 ),
                 validator: Validators.matches(() => _next.text),
                 autovalidateMode: AutovalidateMode.onUnfocus,
               ),
               const SizedBox(height: 8),
-              const Align(
+              Align(
                 alignment: Alignment.centerLeft,
-                child: Text(
-                  'Signed in with Google or Apple and never set a password? '
-                  'Use "Forgot password" on the sign-in screen to create one.',
-                ),
+                child: Text(context.l10n.socialNoPassword),
               ),
               const SizedBox(height: 24),
               FilledButton(
                 onPressed: _busy ? null : _save,
-                child: Text(_busy ? 'Saving…' : 'Change password'),
+                child: Text(
+                  _busy ? context.l10n.saving : context.l10n.changePassword,
+                ),
               ),
             ],
           ),
@@ -328,7 +338,7 @@ class _ResetPasswordState extends ConsumerState<ResetPasswordScreen> {
           .read(authRepositoryProvider)
           .resetPassword(parseResetToken(_token.text)!, _next.text);
       if (mounted) {
-        showMessage(context, 'Password reset. Sign in with your new password.');
+        showMessage(context, context.l10n.passwordResetDone);
         context.go('/login');
       }
     } catch (e) {
@@ -341,7 +351,7 @@ class _ResetPasswordState extends ConsumerState<ResetPasswordScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Reset password')),
+    appBar: AppBar(title: Text(context.l10n.resetPassword)),
     body: ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -352,11 +362,11 @@ class _ResetPasswordState extends ConsumerState<ResetPasswordScreen> {
               if (widget.token == null) ...[
                 TextFormField(
                   controller: _token,
-                  decoration: const InputDecoration(
-                    labelText: 'Reset link or code from your email',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.resetLinkLabel,
                   ),
                   validator: (v) => parseResetToken(v ?? '') == null
-                      ? 'Paste the link from the email, or its code'
+                      ? context.l10n.pasteLinkHint
                       : null,
                   autovalidateMode: AutovalidateMode.onUnfocus,
                 ),
@@ -366,9 +376,9 @@ class _ResetPasswordState extends ConsumerState<ResetPasswordScreen> {
                 controller: _next,
                 obscureText: true,
                 autofillHints: const [AutofillHints.newPassword],
-                decoration: const InputDecoration(
-                  labelText: 'New password',
-                  helperText: '8 to 100 characters',
+                decoration: InputDecoration(
+                  labelText: context.l10n.newPassword,
+                  helperText: context.l10n.passwordHelper,
                 ),
                 validator: Validators.newPassword,
                 autovalidateMode: AutovalidateMode.onUnfocus,
@@ -377,8 +387,8 @@ class _ResetPasswordState extends ConsumerState<ResetPasswordScreen> {
               TextFormField(
                 controller: _confirm,
                 obscureText: true,
-                decoration: const InputDecoration(
-                  labelText: 'Confirm new password',
+                decoration: InputDecoration(
+                  labelText: context.l10n.confirmNewPassword,
                 ),
                 validator: Validators.matches(() => _next.text),
                 autovalidateMode: AutovalidateMode.onUnfocus,
@@ -386,7 +396,9 @@ class _ResetPasswordState extends ConsumerState<ResetPasswordScreen> {
               const SizedBox(height: 24),
               FilledButton(
                 onPressed: _busy ? null : _save,
-                child: Text(_busy ? 'Saving…' : 'Reset password'),
+                child: Text(
+                  _busy ? context.l10n.saving : context.l10n.resetPassword,
+                ),
               ),
             ],
           ),

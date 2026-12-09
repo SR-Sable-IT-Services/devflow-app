@@ -1,4 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../l10n/l10n.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/providers.dart';
@@ -74,9 +77,7 @@ class _VerifyState extends ConsumerState<VerifyCertificateScreen> {
     final n = parseCertificateNumber(_input.text);
     setState(() {
       _number = n;
-      _error = n == null
-          ? 'Enter a certificate number like CERT-3F9A1B2C4D5E'
-          : null;
+      _error = n == null ? context.l10n.enterCertNumber : null;
     });
   }
 
@@ -84,7 +85,7 @@ class _VerifyState extends ConsumerState<VerifyCertificateScreen> {
   Widget build(BuildContext context) {
     final n = _number;
     return Scaffold(
-      appBar: AppBar(title: const Text('Verify a certificate')),
+      appBar: AppBar(title: Text(context.l10n.verifyACertificate)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -94,12 +95,12 @@ class _VerifyState extends ConsumerState<VerifyCertificateScreen> {
             textInputAction: TextInputAction.search,
             onSubmitted: (_) => _check(),
             decoration: InputDecoration(
-              labelText: 'Certificate number or link',
+              labelText: context.l10n.certNumberOrLink,
               errorText: _error,
             ),
           ),
           const SizedBox(height: 12),
-          FilledButton(onPressed: _check, child: const Text('Verify')),
+          FilledButton(onPressed: _check, child: Text(context.l10n.verify)),
           const SizedBox(height: 20),
           if (n != null) _Result(n),
         ],
@@ -122,7 +123,7 @@ class _Result extends ConsumerWidget {
           Text('$e'),
           TextButton(
             onPressed: () => ref.invalidate(certificateCheckProvider(number)),
-            child: const Text('Try again'),
+            child: Text(context.l10n.tryAgain),
           ),
         ],
       ),
@@ -144,7 +145,9 @@ class _Result extends ConsumerWidget {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      c.valid ? 'Valid certificate' : 'Not found',
+                      c.valid
+                          ? context.l10n.validCertificate
+                          : context.l10n.notFound,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                   ],
@@ -153,13 +156,13 @@ class _Result extends ConsumerWidget {
                 Text(c.number),
                 if (c.valid) ...[
                   if (c.studentName != null)
-                    Text('Awarded to ${c.studentName}'),
-                  if (c.courseName != null) Text('For ${c.courseName}'),
-                  if (c.issuedDate != null) Text('Issued ${c.issuedDate}'),
+                    Text(context.l10n.awardedTo(c.studentName!)),
+                  if (c.courseName != null)
+                    Text(context.l10n.forCourse(c.courseName!)),
+                  if (c.issuedDate != null)
+                    Text(context.l10n.issuedOn(c.issuedDate!)),
                 ] else
-                  const Text(
-                    'No certificate with this number exists. Check it and try again.',
-                  ),
+                  Text(context.l10n.certNotExists),
               ],
             ),
           ),

@@ -1,4 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../l10n/l10n.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,7 +20,7 @@ class CourseCompleteScreen extends ConsumerWidget {
     final cert = certs.value?.where((c) => c.courseId == courseId).firstOrNull;
     final text = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Course complete')),
+      appBar: AppBar(title: Text(context.l10n.courseComplete)),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
@@ -33,7 +36,7 @@ class CourseCompleteScreen extends ConsumerWidget {
               Semantics(
                 header: true,
                 child: Text(
-                  'You finished the course!',
+                  context.l10n.youFinished,
                   style: text.headlineSmall,
                   textAlign: TextAlign.center,
                 ),
@@ -41,43 +44,40 @@ class CourseCompleteScreen extends ConsumerWidget {
               const SizedBox(height: 8),
               if (cert != null)
                 Text(
-                  'Your certificate for ${cert.courseTitle} is ready.',
+                  context.l10n.certReady(cert.courseTitle),
                   textAlign: TextAlign.center,
                 )
               else if (certs.isLoading)
-                const Text(
-                  'Preparing your certificate…',
-                  textAlign: TextAlign.center,
-                )
+                Text(context.l10n.preparingCert, textAlign: TextAlign.center)
               else
-                const Text(
-                  'Your certificate is still being prepared.',
+                Text(
+                  context.l10n.certStillPreparing,
                   textAlign: TextAlign.center,
                 ),
               const SizedBox(height: 24),
               if (cert != null) ...[
                 FilledButton(
                   onPressed: () => context.go('/certificates'),
-                  child: const Text('View certificate'),
+                  child: Text(context.l10n.viewCertificate),
                 ),
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
                   onPressed: () => ref.read(shareTextProvider)(
-                    'I completed ${cert.courseTitle} on Dev Flow Academy!\n'
+                    '${context.l10n.shareCompletion(cert.courseTitle)}\n'
                     '${cert.verifyUrl}',
                     subject: cert.courseTitle,
                   ),
                   icon: const Icon(Icons.share_outlined),
-                  label: const Text('Share'),
+                  label: Text(context.l10n.share),
                 ),
               ] else
                 OutlinedButton(
                   onPressed: () => ref.invalidate(certificatesProvider),
-                  child: const Text('Check again'),
+                  child: Text(context.l10n.checkAgain),
                 ),
               TextButton(
                 onPressed: () => context.go('/learning'),
-                child: const Text('Back to my learning'),
+                child: Text(context.l10n.backToMyLearning),
               ),
             ],
           ),

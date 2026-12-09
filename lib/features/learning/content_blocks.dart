@@ -1,6 +1,8 @@
 // The Markdown package reads Flutter's own Material theme, so one import of it
 // is needed here despite the deprecation.
 // ignore_for_file: deprecated_member_use
+import '../../l10n/l10n.dart';
+
 import 'package:flutter/material.dart' as fm show Theme, ThemeData;
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
@@ -57,7 +59,7 @@ class ContentBlockView extends StatelessWidget {
             child: Image.network(
               b.mediaUrl!,
               fit: BoxFit.fitWidth,
-              errorBuilder: (_, _, _) => const Text('Image unavailable'),
+              errorBuilder: (_, _, _) => Text(context.l10n.imageUnavailable),
             ),
           ),
         );
@@ -69,7 +71,9 @@ class ContentBlockView extends StatelessWidget {
         return OutlinedButton.icon(
           onPressed: () => openExternal(b.mediaUrl),
           icon: const Icon(Icons.picture_as_pdf_outlined),
-          label: Text(b.body?.isNotEmpty == true ? b.body! : 'Open attachment'),
+          label: Text(
+            b.body?.isNotEmpty == true ? b.body! : context.l10n.openAttachment,
+          ),
         );
       case BlockType.embedded:
         // Instructor-authored HTML is never rendered in the app (no WebView,
@@ -77,8 +81,8 @@ class ContentBlockView extends StatelessWidget {
         return Card(
           child: ListTile(
             leading: const Icon(Icons.open_in_browser),
-            title: const Text('Interactive content'),
-            subtitle: const Text('This part is best viewed on the web.'),
+            title: Text(context.l10n.interactiveContent),
+            subtitle: Text(context.l10n.bestOnWeb),
             onTap: onOpenWeb,
           ),
         );
@@ -121,12 +125,13 @@ class CodeBlockView extends StatelessWidget {
                 ),
                 const Spacer(),
                 IconButton(
-                  tooltip: 'Copy code',
+                  tooltip: context.l10n.copyCode,
                   icon: const Icon(Icons.copy, size: 18, color: Colors.white70),
                   onPressed: () {
                     Clipboard.setData(ClipboardData(text: code));
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(const SnackBar(content: Text('Copied')));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(context.l10n.copied)),
+                    );
                   },
                 ),
               ],
@@ -186,7 +191,7 @@ class _VideoState extends State<VideoBlockView> {
     return OutlinedButton.icon(
       onPressed: () => openExternal(widget.url),
       icon: const Icon(Icons.play_circle_outline),
-      label: const Text('Watch video'),
+      label: Text(context.l10n.watchVideo),
     );
   }
 }

@@ -180,6 +180,7 @@ class ApiClient {
     if (body is Map && body['errorCode'] == 'INVALID_CREDENTIALS') {
       return ApiException(
         'Email or password is incorrect.',
+        kind: ApiErrorKind.badCredentials,
         errorCode: 'INVALID_CREDENTIALS',
         statusCode: code,
       );
@@ -187,6 +188,7 @@ class ApiClient {
     if (body is Map && body['errorCode'] == 'AUTHENTICATION_FAILED') {
       return ApiException(
         'This account is locked or inactive. Please contact support.',
+        kind: ApiErrorKind.accountLocked,
         errorCode: 'AUTHENTICATION_FAILED',
         statusCode: code,
       );
@@ -201,13 +203,17 @@ class ApiClient {
     if (code == 429) {
       return ApiException(
         'Too many requests. Please try again in a moment.',
+        kind: ApiErrorKind.rateLimited,
         errorCode: 'TOO_MANY_REQUESTS',
         statusCode: code,
       );
     }
     if (e.type == DioExceptionType.connectionError ||
         e.type == DioExceptionType.connectionTimeout) {
-      return ApiException('No connection. Check your internet and try again.');
+      return ApiException(
+        'No connection. Check your internet and try again.',
+        kind: ApiErrorKind.offline,
+      );
     }
     return ApiException(
       'Something went wrong. Please try again.',

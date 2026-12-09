@@ -1,4 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../l10n/l10n.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,7 +15,7 @@ class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   Widget _settings(BuildContext context) => IconButton(
-    tooltip: 'Settings',
+    tooltip: context.l10n.settings,
     icon: const Icon(Icons.settings_outlined),
     onPressed: () => context.push('/settings'),
   );
@@ -22,20 +25,17 @@ class ProfileScreen extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete your account?'),
+        title: Text(ctx.l10n.deleteAccountQuestion),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              'This permanently removes your profile and learning progress. '
-              'Payment records are kept as the law requires. This cannot be undone.',
-            ),
+            Text(ctx.l10n.deleteAccountBody),
             const SizedBox(height: 16),
             TextField(
               controller: pass,
               obscureText: true,
-              decoration: const InputDecoration(
-                labelText: 'Password (leave empty if you use Google or Apple)',
+              decoration: InputDecoration(
+                labelText: ctx.l10n.deletePasswordLabel,
               ),
             ),
           ],
@@ -43,14 +43,14 @@ class ProfileScreen extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Keep my account'),
+            child: Text(ctx.l10n.keepAccount),
           ),
           TextButton(
             style: TextButton.styleFrom(
               foregroundColor: Theme.of(ctx).colorScheme.error,
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete account'),
+            child: Text(ctx.l10n.deleteAccount),
           ),
         ],
       ),
@@ -58,13 +58,13 @@ class ProfileScreen extends ConsumerWidget {
     if (ok != true) return;
     try {
       await ref.read(authProvider.notifier).deleteAccount(password: pass.text);
-      if (context.mounted) showMessage(context, 'Your account was deleted.');
+      if (context.mounted) showMessage(context, context.l10n.accountDeleted);
     } on ApiException catch (e) {
       if (!context.mounted) return;
       showMessage(
         context,
         e.statusCode == 404 || e.statusCode == 405
-            ? 'Account deletion is not available yet. Email support and we will remove it.'
+            ? context.l10n.deletionUnavailable
             : e.message,
       );
     } catch (e) {
@@ -78,18 +78,18 @@ class ProfileScreen extends ConsumerWidget {
     if (user == null) {
       return Scaffold(
         appBar: AppBar(
-          title: const Text('Profile'),
+          title: Text(context.l10n.navProfile),
           actions: [_settings(context)],
         ),
         body: SignInPrompt(
-          message: 'Sign in to manage your profile.',
+          message: context.l10n.signInToManageProfile,
           onSignIn: () => goToLogin(context),
         ),
       );
     }
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Profile'),
+        title: Text(context.l10n.navProfile),
         actions: [_settings(context)],
       ),
       body: ListView(
@@ -103,25 +103,25 @@ class ProfileScreen extends ConsumerWidget {
           const Divider(),
           ListTile(
             leading: const Icon(Icons.edit_outlined),
-            title: const Text('Edit profile'),
+            title: Text(context.l10n.editProfile),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/profile/edit'),
           ),
           ListTile(
             leading: const Icon(Icons.lock_outline),
-            title: const Text('Change password'),
+            title: Text(context.l10n.changePassword),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/profile/password'),
           ),
           ListTile(
             leading: const Icon(Icons.workspace_premium_outlined),
-            title: const Text('Certificates'),
+            title: Text(context.l10n.certificates),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/certificates'),
           ),
           ListTile(
             leading: const Icon(Icons.logout),
-            title: const Text('Sign out'),
+            title: Text(context.l10n.signOut),
             onTap: () => ref.read(authProvider.notifier).logout(),
           ),
           const Divider(),
@@ -131,7 +131,7 @@ class ProfileScreen extends ConsumerWidget {
               color: Theme.of(context).colorScheme.error,
             ),
             title: Text(
-              'Delete account',
+              context.l10n.deleteAccount,
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
             onTap: () => _deleteAccount(context, ref),

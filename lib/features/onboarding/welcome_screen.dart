@@ -36,16 +36,10 @@ class WelcomeScreen extends ConsumerWidget {
                 const SizedBox(height: 24),
                 Semantics(
                   header: true,
-                  child: Text(
-                    'Welcome to Dev Flow Academy',
-                    style: text.headlineMedium,
-                  ),
+                  child: Text(l.welcomeTitle, style: text.headlineMedium),
                 ),
                 const SizedBox(height: 8),
-                Text(
-                  'Practical courses for working developers.',
-                  style: text.bodyLarge,
-                ),
+                Text(l.welcomeSubtitle, style: text.bodyLarge),
                 const SizedBox(height: 28),
                 for (final p in points)
                   Padding(

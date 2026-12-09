@@ -136,5 +136,224 @@
   },
   "loading": "Loading",
   "errorGeneric": "Something went wrong. Please try again.",
-  "tryAgain": "Try again"
+  "tryAgain": "Try again",
+  "deleteAccountQuestion": "Delete your account?",
+  "deleteAccountBody": "This permanently removes your profile and learning progress. Payment records are kept as the law requires. This cannot be undone.",
+  "deletePasswordLabel": "Password (leave empty if you use Google or Apple)",
+  "keepAccount": "Keep my account",
+  "deleteAccount": "Delete account",
+  "accountDeleted": "Your account was deleted.",
+  "deletionUnavailable": "Account deletion is not available yet. Email support and we will remove it.",
+  "signInToManageProfile": "Sign in to manage your profile.",
+  "editProfile": "Edit profile",
+  "changePassword": "Change password",
+  "certificates": "Certificates",
+  "signOut": "Sign out",
+  "profilePhotoOf": "Profile photo of {name}",
+  "@profilePhotoOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileUpdated": "Profile updated",
+  "photoUpdated": "Photo updated",
+  "signInToEditProfile": "Sign in to edit your profile.",
+  "uploading": "Uploading…",
+  "changePhoto": "Change photo",
+  "emailCannotChange": "Your email cannot be changed here.",
+  "saving": "Saving…",
+  "saveChanges": "Save changes",
+  "passwordChanged": "Password changed",
+  "currentPassword": "Current password",
+  "currentPasswordRequired": "Current password is required",
+  "newPassword": "New password",
+  "passwordHelper": "8 to 100 characters",
+  "confirmNewPassword": "Confirm new password",
+  "socialNoPassword": "Signed in with Google or Apple and never set a password? Use \"Forgot password\" on the sign-in screen to create one.",
+  "passwordResetDone": "Password reset. Sign in with your new password.",
+  "resetLinkLabel": "Reset link or code from your email",
+  "pasteLinkHint": "Paste the link from the email, or its code",
+  "notifications": "Notifications",
+  "signInToSeeNotifications": "Sign in to see your notifications.",
+  "markAllRead": "Mark all read",
+  "allCaughtUp": "You are all caught up.",
+  "signInToSeeCertificates": "Sign in to see your certificates.",
+  "verifyACertificate": "Verify a certificate",
+  "noCertificatesYet": "Finish a course to earn your first certificate.",
+  "downloadOrSharePdf": "Download or share PDF",
+  "verifyLine": "Verify: {url}",
+  "@verifyLine": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "enterCertNumber": "Enter a certificate number like CERT-3F9A1B2C4D5E",
+  "certNumberOrLink": "Certificate number or link",
+  "verify": "Verify",
+  "validCertificate": "Valid certificate",
+  "notFound": "Not found",
+  "awardedTo": "Awarded to {name}",
+  "@awardedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "forCourse": "For {course}",
+  "@forCourse": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "issuedOn": "Issued {date}",
+  "@issuedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "certNotExists": "No certificate with this number exists. Check it and try again.",
+  "courseComplete": "Course complete",
+  "youFinished": "You finished the course!",
+  "certReady": "Your certificate for {course} is ready.",
+  "@certReady": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "preparingCert": "Preparing your certificate…",
+  "certStillPreparing": "Your certificate is still being prepared.",
+  "viewCertificate": "View certificate",
+  "shareCompletion": "I completed {course} on Dev Flow Academy!",
+  "@shareCompletion": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "share": "Share",
+  "checkAgain": "Check again",
+  "backToMyLearning": "Back to my learning",
+  "course": "Course",
+  "startLearning": "Start learning",
+  "completed": "Completed",
+  "lesson": "Lesson",
+  "writingSummary": "Writing summary…",
+  "askForSummary": "Ask for a summary",
+  "takeTheQuiz": "Take the quiz",
+  "openFromCourse": "Open this lesson from its course to track your progress.",
+  "previous": "Previous",
+  "nextLessonButton": "Next lesson",
+  "markCompleteContinue": "Mark complete & continue",
+  "aiSummaryDraft": "AI summary (draft, not yet reviewed)",
+  "summary": "Summary",
+  "lessonTypeVideo": "Video",
+  "lessonTypeQuiz": "Quiz",
+  "lessonTypeCode": "Code",
+  "lessonTypeDocument": "Document",
+  "lessonTypeReading": "Reading",
+  "passMark": "Pass mark: {percent}%",
+  "@passMark": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "attemptsAllowed": "Attempts allowed: {count}",
+  "@attemptsAllowed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "suggestedTime": "Suggested time: {count} min",
+  "@suggestedTime": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shortAnswerNote": "Short-answer questions are not marked automatically and count as incorrect.",
+  "starting": "Starting…",
+  "startQuiz": "Start quiz",
+  "selectAllThatApply": "Select all that apply",
+  "yourAnswer": "Your answer",
+  "submitting": "Submitting…",
+  "submitUnanswered": "Submit ({count} unanswered)",
+  "@submitUnanswered": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "submitAnswers": "Submit answers",
+  "passedMark": "Passed (pass mark {percent}%)",
+  "@passedMark": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "notPassedMark": "Not passed yet (pass mark {percent}%)",
+  "@notPassedMark": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "pointsOf": "{score} of {max} points",
+  "@pointsOf": {
+    "placeholders": {
+      "score": {
+        "type": "num"
+      },
+      "max": {
+        "type": "num"
+      }
+    }
+  },
+  "continueLabel": "Continue",
+  "maintenanceTitle": "We will be right back",
+  "maintenanceBody": "Dev Flow Academy is down for maintenance. Please try again soon.",
+  "updateRequired": "Update required",
+  "updateBody": "Please update Dev Flow Academy to keep learning.",
+  "update": "Update",
+  "paymentConfirmed": "Your payment is confirmed. You are enrolled.",
+  "sessionExpired": "Your session expired. Please sign in again.",
+  "imageUnavailable": "Image unavailable",
+  "openAttachment": "Open attachment",
+  "interactiveContent": "Interactive content",
+  "bestOnWeb": "This part is best viewed on the web.",
+  "copyCode": "Copy code",
+  "copied": "Copied",
+  "watchVideo": "Watch video",
+  "errorOffline": "No connection. Check your internet and try again.",
+  "errorRateLimited": "Too many requests. Please try again in a moment.",
+  "errorBadCredentials": "Email or password is incorrect.",
+  "errorAccountLocked": "This account is locked or inactive. Please contact support.",
+  "errorPhotoUpload": "We could not upload that photo. Use a JPG, PNG, WebP or GIF under 5 MB.",
+  "errorGoogleSignIn": "Google sign-in failed.",
+  "errorAppleSignIn": "Apple sign-in failed.",
+  "errorNoQuiz": "This lesson has no quiz yet.",
+  "errorEnrollForQuiz": "Enroll in this course to take the quiz.",
+  "errorAvatarType": "Choose a JPG, PNG, WebP or GIF image.",
+  "errorAvatarTooBig": "That photo is over 5 MB. Choose a smaller one.",
+  "errorAvatarEmpty": "That file is empty."
 }

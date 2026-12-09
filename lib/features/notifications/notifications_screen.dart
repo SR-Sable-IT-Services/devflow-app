@@ -1,4 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../l10n/l10n.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -34,9 +37,9 @@ class NotificationsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (ref.watch(authProvider).value == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Notifications')),
+        appBar: AppBar(title: Text(context.l10n.notifications)),
         body: SignInPrompt(
-          message: 'Sign in to see your notifications.',
+          message: context.l10n.signInToSeeNotifications,
           onSignIn: () => goToLogin(context),
         ),
       );
@@ -45,7 +48,7 @@ class NotificationsScreen extends ConsumerWidget {
     final unread = ref.watch(unreadCountProvider).value ?? 0;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Notifications'),
+        title: Text(context.l10n.notifications),
         actions: [
           if (unread > 0)
             TextButton(
@@ -60,7 +63,7 @@ class NotificationsScreen extends ConsumerWidget {
                 ref.invalidate(notificationsProvider);
                 ref.invalidate(unreadCountProvider);
               },
-              child: const Text('Mark all read'),
+              child: Text(context.l10n.markAllRead),
             ),
         ],
       ),
@@ -78,9 +81,9 @@ class NotificationsScreen extends ConsumerWidget {
             await ref.read(notificationsProvider.future);
           },
           onLoadMore: () => ref.read(notificationsProvider.notifier).loadMore(),
-          empty: const EmptyState(
+          empty: EmptyState(
             icon: Icons.notifications_none,
-            message: 'You are all caught up.',
+            message: context.l10n.allCaughtUp,
           ),
           itemBuilder: (context, n) => ListTile(
             leading: Icon(

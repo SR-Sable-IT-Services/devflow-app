@@ -39,24 +39,32 @@ class ProfileRepository {
   );
 
   /// Checks the file before sending it. Returns an error message, or null.
-  static String? checkAvatar(String filename, int bytes) {
+  static String? checkAvatar(String filename, int bytes) =>
+      switch (avatarProblem(filename, bytes)) {
+        ApiErrorKind.avatarType => 'Choose a JPG, PNG, WebP or GIF image.',
+        ApiErrorKind.avatarTooBig =>
+          'That photo is over 5 MB. Choose a smaller one.',
+        ApiErrorKind.avatarEmpty => 'That file is empty.',
+        _ => null,
+      };
+
+  /// What is wrong with the file, if anything (translated by `errorText`).
+  static ApiErrorKind? avatarProblem(String filename, int bytes) {
     final ext = filename.contains('.')
         ? filename.split('.').last.toLowerCase()
         : '';
-    if (!_types.containsKey(ext)) {
-      return 'Choose a JPG, PNG, WebP or GIF image.';
-    }
-    if (bytes > maxAvatarBytes) {
-      return 'That photo is over 5 MB. Choose a smaller one.';
-    }
-    if (bytes == 0) return 'That file is empty.';
+    if (!_types.containsKey(ext)) return ApiErrorKind.avatarType;
+    if (bytes > maxAvatarBytes) return ApiErrorKind.avatarTooBig;
+    if (bytes == 0) return ApiErrorKind.avatarEmpty;
     return null;
   }
 
   /// `POST /users/me/avatar`, multipart, part name `file`.
   Future<AuthUser> uploadAvatar(String filename, List<int> bytes) async {
-    final problem = checkAvatar(filename, bytes.length);
-    if (problem != null) throw ApiException(problem);
+    final problem = avatarProblem(filename, bytes.length);
+    if (problem != null) {
+      throw ApiException(checkAvatar(filename, bytes.length)!, kind: problem);
+    }
     final ext = filename.split('.').last.toLowerCase();
     final form = FormData.fromMap({
       'file': MultipartFile.fromBytes(
@@ -76,6 +84,7 @@ class ProfileRepository {
         throw ApiException(
           'We could not upload that photo. Use a JPG, PNG, WebP or GIF under 5 MB.',
           statusCode: e.statusCode,
+          kind: ApiErrorKind.photoUpload,
         );
       }
       rethrow;

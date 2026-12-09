@@ -55,7 +55,12 @@ class AuthRepository {
     await g.initialize(serverClientId: AppConfig.googleServerClientId);
     final account = await g.authenticate();
     final idToken = account.authentication.idToken;
-    if (idToken == null) throw ApiException('Google sign-in failed.');
+    if (idToken == null) {
+      throw ApiException(
+        'Google sign-in failed.',
+        kind: ApiErrorKind.googleSignIn,
+      );
+    }
     final d = await _api.post('/auth/oauth/google', body: {'idToken': idToken});
     return _saveSession(d as Map<String, dynamic>);
   }
@@ -70,7 +75,12 @@ class AuthRepository {
       ],
     );
     final token = c.identityToken;
-    if (token == null) throw ApiException('Apple sign-in failed.');
+    if (token == null) {
+      throw ApiException(
+        'Apple sign-in failed.',
+        kind: ApiErrorKind.appleSignIn,
+      );
+    }
     final name = '${c.givenName ?? ''} ${c.familyName ?? ''}'.trim();
     final d = await _api.post(
       '/auth/oauth/apple',

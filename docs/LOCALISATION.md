@@ -24,21 +24,25 @@ Add `app_xx.arb` (copy `app_en.arb`, translate, keep every key), add `Locale('xx
 `flutter gen-l10n`. Check the font: the bundled fonts are subset to Latin, so other scripts use
 the phone's system font (fine for Hindi/Devanagari on Android and iOS).
 
-## What is translated so far
+## What is translated
 
-Done: bottom navigation, welcome, sign in, create account, reset-password request,
-field validation messages, settings (including this language picker).
+Every screen and widget: navigation, welcome, sign in and account screens, home, explore, course
+detail, my learning, the course player, quizzes, notifications, profile and account screens,
+certificates and verification, course complete, the update/maintenance screens, snackbars and
+empty/error states.
 
-**Not yet** (still English, listed so nothing is forgotten): home, explore, course detail,
-my learning, course player, quiz, notifications, profile, edit profile, change password,
-reset password (new password), certificates, verify certificate, course complete, error and
-empty-state messages, the update/maintenance screens, snackbar messages.
-Move each screen the same way: replace literals with `context.l10n.*`, add the key to both
-`.arb` files, run `flutter gen-l10n`, run the tests.
+Error messages the **app** writes (offline, too many requests, wrong password, photo problems, quiz
+problems, social sign-in failures) carry an `ApiErrorKind` and are translated by `errorText()`.
+`test/l10n_test.dart` also fails if a screen file gets a hard-coded English label or message.
 
-Server messages (for example "Invalid email or password") arrive in English from the backend and
-are shown as received; translating them needs the backend (see
-`BACKEND_API_REQUIREMENTS.md`, not requested yet).
+Still English, by design or because it needs the backend:
+
+- **Messages written by the server** (for example "Reset token has expired", validation
+  messages) are shown exactly as received. Translating them needs the backend (not requested).
+- **Course content** (titles, descriptions, lessons, quizzes) is whatever language the instructor
+  wrote it in.
+- Date and number formatting uses the platform defaults; dates are shown as the server sends them.
+- Push notification text (when push exists) will come from the server.
 
 ## Review needed
 
