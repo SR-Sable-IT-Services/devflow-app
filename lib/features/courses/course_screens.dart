@@ -14,6 +14,7 @@ import '../learning/learning_models.dart';
 import '../learning/learning_repository.dart';
 import '../payments/checkout_service.dart';
 import '../payments/payment_repository.dart';
+import '../payments/pending_payment.dart';
 import 'course_card.dart';
 import 'course_models.dart';
 import 'course_repository.dart';
@@ -253,7 +254,10 @@ class _DetailState extends ConsumerState<CourseDetailScreen> {
         if (covered) {
           await pay.redeemCoupon(code, c.id);
         } else {
-          await CheckoutService(pay).payForCourse(
+          await CheckoutService(
+            pay,
+            ref.read(pendingPaymentStoreProvider),
+          ).payForCourse(
             courseId: c.id,
             coupon: code,
             email: user.email,

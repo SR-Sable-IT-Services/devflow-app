@@ -40,6 +40,8 @@
                 <data android:scheme="https"
                       android:host="devflowacademy.com"
                       android:pathPrefix="/reset-password"/>
+                <data android:scheme="https" android:host="devflowacademy.com"
+                      android:pathPrefix="/verify"/>
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.

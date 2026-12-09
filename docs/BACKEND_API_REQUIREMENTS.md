@@ -93,7 +93,7 @@ correct HTTP status (the app branches on status and message, not on `errorCode`)
 - `/.well-known/assetlinks.json`: package `com.devflowacademy.app` plus the SHA-256 of the
   Play App Signing certificate (and the upload key for internal testing).
 - `/.well-known/apple-app-site-association`: `<TEAM_ID>.com.devflowacademy.app`, paths
-  `/courses/*` and `/reset-password`.
+  `/courses/*`, `/reset-password` and `/verify/*`.
 
 ### B8. `GET /courses/{id}/outline` (auth)
 

@@ -224,12 +224,15 @@ _Blocked on contract request 2 (sections 15, 17): quiz score, gamification, revi
 - [ ] Reviewer demo account, store screenshots (phone and tablet), content rating.
 **Exit:** internal testing track (Play) and TestFlight builds pass the stores' pre-checks.
 
+_Also done: public certificate verification screen (`/verify/{number}`, contract 9.3)._
+
 ### M6. Payments done properly (about 1 to 2 weeks; after R1 is decided)
 - [ ] Apply the R1 decision per platform.
 - [ ] Razorpay test-mode run against a local backend with test keys: success, failure, cancel,
       app killed mid-payment (re-verify on next open), duplicate verify (idempotent), coupon
       partial and full, already-enrolled guard.
-- [ ] Recovery: if payment succeeded but verify failed, keep the payment id and retry verify.
+- [x] Recovery: a taken payment is saved on the device BEFORE verify and re-verified on app
+      start/resume (verify is idempotent); only a 400 drops it. Needs a test-mode device run.
 - [ ] Receipts and "my payments" if the backend exposes them.
 **Exit:** every payment path is tested in test mode; no path can charge twice.
 

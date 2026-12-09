@@ -19,7 +19,12 @@ import 'features/learning/player_screens.dart';
 import 'features/profile/account_screens.dart';
 import 'features/config/remote_config.dart';
 import 'features/learning/course_complete_screen.dart';
+import 'features/auth/auth_controller.dart';
+import 'features/certificates/verify_screen.dart';
+import 'features/courses/course_repository.dart';
 import 'features/onboarding/welcome_screen.dart';
+import 'features/learning/learning_repository.dart';
+import 'features/payments/pending_payment.dart';
 import 'features/profile/profile_screen.dart';
 import 'features/profile/settings_screen.dart';
 
@@ -43,6 +48,17 @@ final routerProvider = Provider<GoRouter>(
       GoRoute(
         path: '/course/:id/complete',
         builder: (_, s) => CourseCompleteScreen(s.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/verify',
+        builder: (_, _) => const VerifyCertificateScreen(),
+        routes: [
+          GoRoute(
+            path: ':number',
+            builder: (_, s) =>
+                VerifyCertificateScreen(number: s.pathParameters['number']),
+          ),
+        ],
       ),
       GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
       StatefulShellRoute.indexedStack(
@@ -175,6 +191,7 @@ class _AppShellState extends ConsumerState<AppShell>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _recoverPayments());
     _timer = Timer.periodic(
       const Duration(minutes: 3),
       (_) => ref.invalidate(unreadCountProvider),
@@ -183,7 +200,29 @@ class _AppShellState extends ConsumerState<AppShell>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) ref.invalidate(unreadCountProvider);
+    if (state == AppLifecycleState.resumed) {
+      ref.invalidate(unreadCountProvider);
+      _recoverPayments();
+    }
+  }
+
+  /// Finishes enrolment for a payment that was taken but not yet confirmed
+  /// (app killed or offline during checkout). Safe to repeat: verify is
+  /// idempotent on the server.
+  Future<void> _recoverPayments() async {
+    if (ref.read(authProvider).value == null) return;
+    final done = await ref.read(paymentRecoveryProvider).run();
+    if (done.isEmpty || !mounted) return;
+    ref.invalidate(myEnrollmentsProvider);
+    ref.invalidate(continueLearningProvider);
+    for (final id in done) {
+      ref.invalidate(enrollmentProvider(id));
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Your payment is confirmed. You are enrolled.'),
+      ),
+    );
   }
 
   @override

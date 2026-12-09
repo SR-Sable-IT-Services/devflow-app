@@ -46,7 +46,7 @@ Display name: Dev Flow Academy. Backend: production, override with
    - `/.well-known/assetlinks.json` with package `com.devflowacademy.app` and
      the SHA-256 of the signing certificate(s);
    - `/.well-known/apple-app-site-association` with `<TEAM_ID>.com.devflowacademy.app`
-     and paths `/courses/*` and `/reset-password` (the Android manifest already
+     and paths `/courses/*` `/reset-password` and `/verify/*` (the Android manifest already
      declares both; the reset link opens the in-app reset screen).
 5. **Launcher icon and splash.** Use `frontend/public/logo-1024x1024.png` from the
    web repo (e.g. the `flutter_launcher_icons` package). Still the Flutter

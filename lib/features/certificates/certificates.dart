@@ -123,7 +123,16 @@ class _CertsState extends ConsumerState<CertificatesScreen> {
     }
     final list = ref.watch(certificatesProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Certificates')),
+      appBar: AppBar(
+        title: const Text('Certificates'),
+        actions: [
+          IconButton(
+            tooltip: 'Verify a certificate',
+            icon: const Icon(Icons.fact_check_outlined),
+            onPressed: () => context.push('/verify'),
+          ),
+        ],
+      ),
       body: list.when(
         loading: () => const SkeletonList(height: 72),
         error: (e, _) =>

@@ -4,12 +4,14 @@ import 'package:razorpay_flutter/razorpay_flutter.dart';
 
 import '../../core/api/api_exception.dart';
 import 'payment_repository.dart';
+import 'pending_payment.dart';
 
 /// Opens Razorpay Checkout for a server-created order and verifies the result
 /// on the server. Only the public key id ever reaches the app.
 class CheckoutService {
-  CheckoutService(this._payments);
+  CheckoutService(this._payments, this._pending);
   final PaymentRepository _payments;
+  final PendingPaymentStore _pending;
 
   Future<void> payForCourse({
     required String courseId,
@@ -39,12 +41,34 @@ class CheckoutService {
         'prefill': {'email': email ?? '', 'name': name ?? ''},
       });
       final r = await done.future;
-      await _payments.verify(
+      final paid = PendingPayment(
         orderId: r.orderId ?? order.orderId,
         paymentId: r.paymentId ?? '',
         signature: r.signature ?? '',
         courseId: courseId,
       );
+      // Written BEFORE verifying: money has moved, so the app must be able to
+      // finish the job even if it dies or loses the network from here on.
+      await _pending.add(paid);
+      try {
+        await _payments.verify(
+          orderId: paid.orderId,
+          paymentId: paid.paymentId,
+          signature: paid.signature,
+          courseId: courseId,
+        );
+        await _pending.remove(paid.paymentId);
+      } catch (e) {
+        if (isDefinitiveRejection(e)) {
+          await _pending.remove(paid.paymentId);
+          rethrow;
+        }
+        throw ApiException(
+          'Your payment went through, but we could not confirm it yet. '
+          'Do not pay again: we will finish enrolling you automatically '
+          'when you are back online.',
+        );
+      }
     } finally {
       rp.clear();
     }
