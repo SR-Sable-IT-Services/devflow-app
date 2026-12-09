@@ -663,4 +663,17 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get errorAvatarEmpty => 'That file is empty.';
+
+  @override
+  String get aboutCourse => 'About this course';
+
+  @override
+  String learnersCount(int count) {
+    return '$count learners';
+  }
+
+  @override
+  String reviewsCount(int count) {
+    return '$count reviews';
+  }
 }

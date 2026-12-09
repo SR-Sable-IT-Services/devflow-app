@@ -339,8 +339,31 @@ class _DetailState extends ConsumerState<CourseDetailScreen> {
                     context.l10n.minutesShort(c.estimatedDurationMinutes!),
                 ].join(' · '),
               ),
+              if (c.averageRating != null || c.enrolledCount > 0) ...[
+                const SizedBox(height: 8),
+                Text(
+                  [
+                    if (c.averageRating != null)
+                      '★ ${c.averageRating!.toStringAsFixed(1)}'
+                          '${c.reviewCount > 0 ? ' (${context.l10n.reviewsCount(c.reviewCount)})' : ''}',
+                    if (c.enrolledCount > 0)
+                      context.l10n.learnersCount(c.enrolledCount),
+                  ].join(' · '),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
               const SizedBox(height: 12),
-              if (c.shortDescription ?? c.description case final d?) Text(d),
+              if (c.shortDescription case final d?) Text(d),
+              if (c.description case final d?
+                  when d.trim().isNotEmpty && d != c.shortDescription) ...[
+                const SizedBox(height: 16),
+                Text(
+                  context.l10n.aboutCourse,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 6),
+                Text(d),
+              ],
               const SizedBox(height: 16),
               if (modules.isNotEmpty) ...[
                 Text(
@@ -369,6 +392,27 @@ class _DetailState extends ConsumerState<CourseDetailScreen> {
                   label: Text(context.l10n.buyOnWebsite),
                 )
               else ...[
+                if (!c.free)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Row(
+                      children: [
+                        Text(
+                          '₹${c.effectivePrice}',
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                        if (c.hasOffer) ...[
+                          const SizedBox(width: 10),
+                          Text(
+                            '₹${c.price}',
+                            style: const TextStyle(
+                              decoration: TextDecoration.lineThrough,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
                 if (!c.free)
                   TextField(
                     controller: _coupon,

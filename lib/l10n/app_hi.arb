@@ -197,5 +197,8 @@
   "errorEnrollForQuiz": "क्विज़ देने के लिए इस कोर्स में नामांकन करें।",
   "errorAvatarType": "JPG, PNG, WebP या GIF फ़ोटो चुनें।",
   "errorAvatarTooBig": "वह फ़ोटो 5 MB से बड़ी है। कोई छोटी फ़ोटो चुनें।",
-  "errorAvatarEmpty": "वह फ़ाइल खाली है।"
+  "errorAvatarEmpty": "वह फ़ाइल खाली है।",
+  "aboutCourse": "इस कोर्स के बारे में",
+  "learnersCount": "{count} शिक्षार्थी",
+  "reviewsCount": "{count} समीक्षाएँ"
 }

@@ -673,4 +673,17 @@ class AppL10nHi extends AppL10n {
 
   @override
   String get errorAvatarEmpty => 'वह फ़ाइल खाली है।';
+
+  @override
+  String get aboutCourse => 'इस कोर्स के बारे में';
+
+  @override
+  String learnersCount(int count) {
+    return '$count शिक्षार्थी';
+  }
+
+  @override
+  String reviewsCount(int count) {
+    return '$count समीक्षाएँ';
+  }
 }

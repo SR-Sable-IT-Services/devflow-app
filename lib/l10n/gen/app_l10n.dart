@@ -1281,6 +1281,24 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'That file is empty.'**
   String get errorAvatarEmpty;
+
+  /// No description provided for @aboutCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'About this course'**
+  String get aboutCourse;
+
+  /// No description provided for @learnersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} learners'**
+  String learnersCount(int count);
+
+  /// No description provided for @reviewsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} reviews'**
+  String reviewsCount(int count);
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

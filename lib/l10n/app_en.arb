@@ -355,5 +355,22 @@
   "errorEnrollForQuiz": "Enroll in this course to take the quiz.",
   "errorAvatarType": "Choose a JPG, PNG, WebP or GIF image.",
   "errorAvatarTooBig": "That photo is over 5 MB. Choose a smaller one.",
-  "errorAvatarEmpty": "That file is empty."
+  "errorAvatarEmpty": "That file is empty.",
+  "aboutCourse": "About this course",
+  "learnersCount": "{count} learners",
+  "reviewsCount": "{count} reviews",
+  "@learnersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@reviewsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

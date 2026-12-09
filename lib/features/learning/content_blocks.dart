@@ -36,17 +36,30 @@ class ContentBlockView extends StatelessWidget {
           brightness: scheme.brightness,
           fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
         );
-        return fm.Theme(
-          data: md.copyWith(
-            textTheme: md.textTheme.apply(
-              bodyColor: scheme.onSurface,
-              displayColor: scheme.onSurface,
-            ),
+        final themed = md.copyWith(
+          textTheme: md.textTheme.apply(
+            bodyColor: scheme.onSurface,
+            displayColor: scheme.onSurface,
           ),
-          child: MarkdownBody(
-            data: b.body ?? '',
-            selectable: true,
-            onTapLink: (_, href, _) => openExternal(href),
+        );
+        return fm.Theme(
+          data: themed,
+          child: Builder(
+            builder: (ctx) => MarkdownBody(
+              data: b.body ?? '',
+              selectable: true,
+              styleSheet: MarkdownStyleSheet.fromTheme(fm.Theme.of(ctx))
+                  .copyWith(
+                    // Inline code at the body size (the default is much smaller).
+                    code: TextStyle(
+                      fontFamily: DfFonts.mono,
+                      fontSize: 14,
+                      color: scheme.onSurface,
+                      backgroundColor: scheme.onSurface.withValues(alpha: 0.08),
+                    ),
+                  ),
+              onTapLink: (_, href, _) => openExternal(href),
+            ),
           ),
         );
       case BlockType.image:
