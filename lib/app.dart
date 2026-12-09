@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/app_state.dart';
 import 'core/config.dart';
 import 'core/theme.dart';
+import 'l10n/l10n.dart';
 import 'shared/layout.dart';
 import 'shared/nav.dart';
 import 'shared/validators.dart';
@@ -157,6 +158,13 @@ class DevFlowApp extends ConsumerWidget {
     theme: buildTheme(Brightness.light),
     darkTheme: buildTheme(Brightness.dark),
     themeMode: ref.watch(themeModeProvider),
+    locale: ref.watch(localeProvider),
+    supportedLocales: LocaleNotifier.supported,
+    localizationsDelegates: const [
+      AppL10n.delegate,
+      ...GlobalMaterialLocalizations.delegates,
+    ],
+    onGenerateTitle: (context) => context.l10n.appName,
     routerConfig: ref.watch(routerProvider),
     // A corner ribbon on non-production builds so nobody mistakes a dev
     // build for the real thing.
@@ -257,12 +265,13 @@ class _AppShellState extends ConsumerState<AppShell>
     );
     void select(int i) =>
         shell.goBranch(i, initialLocation: i == shell.currentIndex);
+    final l = context.l10n;
     final items = <(Widget, String)>[
-      (const Icon(Icons.home_outlined), 'Home'),
-      (const Icon(Icons.search), 'Explore'),
-      (const Icon(Icons.school_outlined), 'Learning'),
-      (bell, 'Alerts'),
-      (const Icon(Icons.person_outline), 'Profile'),
+      (const Icon(Icons.home_outlined), l.navHome),
+      (const Icon(Icons.search), l.navExplore),
+      (const Icon(Icons.school_outlined), l.navLearning),
+      (bell, l.navAlerts),
+      (const Icon(Icons.person_outline), l.navProfile),
     ];
     // Tablets and landscape: a side rail instead of a bottom bar.
     if (MediaQuery.sizeOf(context).width >= wideLayoutWidth) {

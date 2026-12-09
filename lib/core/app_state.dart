@@ -31,6 +31,31 @@ final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
   ThemeModeNotifier.new,
 );
 
+/// The language the learner picked, or null to follow the phone's language.
+/// Only languages the app has strings for are accepted.
+class LocaleNotifier extends Notifier<Locale?> {
+  static const key = 'locale';
+  static const supported = [Locale('en'), Locale('hi')];
+
+  @override
+  Locale? build() {
+    final v = ref.read(sharedPrefsProvider).getString(key);
+    return supported.where((l) => l.languageCode == v).firstOrNull;
+  }
+
+  Future<void> set(Locale? l) async {
+    state = l;
+    final prefs = ref.read(sharedPrefsProvider);
+    await (l == null
+        ? prefs.remove(key)
+        : prefs.setString(key, l.languageCode));
+  }
+}
+
+final localeProvider = NotifierProvider<LocaleNotifier, Locale?>(
+  LocaleNotifier.new,
+);
+
 /// True after a refresh failed and the user was signed out. The shell shows a
 /// one-time notice and resets it.
 final sessionExpiredNoticeProvider = StateProvider<bool>((ref) => false);

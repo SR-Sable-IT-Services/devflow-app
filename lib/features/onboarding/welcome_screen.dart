@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
+import '../../l10n/l10n.dart';
 
 const onboardedKey = 'onboarded_v1';
 
@@ -18,22 +19,11 @@ class WelcomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
-    const points = [
-      (
-        Icons.play_circle_outline,
-        'Learn by doing',
-        'Short lessons, quizzes and projects.',
-      ),
-      (
-        Icons.workspace_premium_outlined,
-        'Earn certificates',
-        'Finish a course and get a verifiable certificate.',
-      ),
-      (
-        Icons.explore_outlined,
-        'Browse freely',
-        'Look around first; sign in only when you enrol.',
-      ),
+    final l = context.l10n;
+    final points = [
+      (Icons.play_circle_outline, l.welcomeLearnTitle, l.welcomeLearnBody),
+      (Icons.workspace_premium_outlined, l.welcomeCertTitle, l.welcomeCertBody),
+      (Icons.explore_outlined, l.welcomeBrowseTitle, l.welcomeBrowseBody),
     ];
     return Scaffold(
       body: SafeArea(
@@ -84,16 +74,16 @@ class WelcomeScreen extends ConsumerWidget {
                 const SizedBox(height: 16),
                 FilledButton(
                   onPressed: () => _go(ref, context, '/explore'),
-                  child: const Text('Browse courses'),
+                  child: Text(l.welcomeBrowse),
                 ),
                 const SizedBox(height: 8),
                 OutlinedButton(
                   onPressed: () => _go(ref, context, '/register'),
-                  child: const Text('Create account'),
+                  child: Text(l.welcomeCreate),
                 ),
                 TextButton(
                   onPressed: () => _go(ref, context, '/login'),
-                  child: const Text('I already have an account'),
+                  child: Text(l.welcomeHaveAccount),
                 ),
               ],
             ),

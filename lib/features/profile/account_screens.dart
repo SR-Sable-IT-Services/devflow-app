@@ -250,7 +250,8 @@ class _ChangePasswordState extends ConsumerState<ChangePasswordScreen> {
                 decoration: const InputDecoration(
                   labelText: 'Current password',
                 ),
-                validator: (v) => Validators.required(v, 'Current password'),
+                validator: (v) =>
+                    Validators.required(v, 'Current password is required'),
               ),
               const SizedBox(height: 16),
               TextFormField(

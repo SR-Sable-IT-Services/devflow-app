@@ -1,0 +1,78 @@
+{
+  "@@locale": "en",
+  "appName": "Dev Flow Academy",
+  "navHome": "Home",
+  "navExplore": "Explore",
+  "navLearning": "Learning",
+  "navAlerts": "Alerts",
+  "navProfile": "Profile",
+  "welcomeTitle": "Welcome to Dev Flow Academy",
+  "welcomeSubtitle": "Practical courses for working developers.",
+  "welcomeLearnTitle": "Learn by doing",
+  "welcomeLearnBody": "Short lessons, quizzes and projects.",
+  "welcomeCertTitle": "Earn certificates",
+  "welcomeCertBody": "Finish a course and get a verifiable certificate.",
+  "welcomeBrowseTitle": "Browse freely",
+  "welcomeBrowseBody": "Look around first; sign in only when you enrol.",
+  "welcomeBrowse": "Browse courses",
+  "welcomeCreate": "Create account",
+  "welcomeHaveAccount": "I already have an account",
+  "signIn": "Sign in",
+  "signingIn": "Signing in…",
+  "email": "Email",
+  "password": "Password",
+  "firstName": "First name",
+  "lastName": "Last name",
+  "forgotPasswordQuestion": "Forgot password?",
+  "continueWithGoogle": "Continue with Google",
+  "continueWithApple": "Continue with Apple",
+  "newHereCreate": "New here? Create an account",
+  "createAccount": "Create account",
+  "creating": "Creating…",
+  "resetPassword": "Reset password",
+  "resetLinkSent": "If that email has an account, we have sent a reset link. It works once and expires in 30 minutes.",
+  "haveTheLink": "I have the link",
+  "sendAgain": "Send it again",
+  "sending": "Sending…",
+  "sendResetLink": "Send reset link",
+  "validEmail": "Enter a valid email",
+  "minChars": "Use at least {count} characters",
+  "@minChars": {
+    "description": "Shortest allowed length",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "maxChars": "Use {count} characters or fewer",
+  "@maxChars": {
+    "description": "Longest allowed length",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fieldRequired": "This field is required",
+  "passwordRequired": "Password is required",
+  "passwordsDontMatch": "Passwords do not match",
+  "settings": "Settings",
+  "appearance": "Appearance",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "language": "Language",
+  "languageSystem": "System default",
+  "languageEnglish": "English",
+  "@languageEnglish": {
+    "description": "Always shown in its own language"
+  },
+  "languageHindi": "हिन्दी",
+  "@languageHindi": {
+    "description": "Always shown in its own language"
+  },
+  "privacyPolicy": "Privacy policy",
+  "openSourceLicences": "Open source licences",
+  "version": "Version"
+}
