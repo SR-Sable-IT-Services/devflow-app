@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../l10n/l10n.dart';
 
@@ -37,6 +38,11 @@ class _QuizState extends ConsumerState<QuizScreen> {
   final Map<String, Set<int>> _choices = {};
   final Map<String, String> _text = {};
   QuizResult? _result;
+  int _index = 0;
+  List<QuizAttemptSummary> _attempts = const [];
+
+  /// True while looking at an old attempt (no Continue button then).
+  bool _past = false;
   Object? _error;
   bool _loading = true, _busy = false;
 
@@ -63,16 +69,48 @@ class _QuizState extends ConsumerState<QuizScreen> {
         );
       }
       final qs = await repo.questions(quizzes.first.id);
+      final past = await _loadAttempts(quizzes.first.id);
       if (!mounted) return;
       setState(() {
         _quiz = quizzes.first;
         _questions = qs;
+        _attempts = past;
         _loading = false;
       });
     } catch (e) {
       if (mounted) setState(() => (_error = e, _loading = false));
     }
   }
+
+  /// History is a nice-to-have: if it cannot be loaded the quiz still works.
+  Future<List<QuizAttemptSummary>> _loadAttempts(String quizId) async {
+    try {
+      return await ref.read(learningRepositoryProvider).attempts(quizId);
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  Future<void> _openAttempt(QuizAttemptSummary a) async {
+    setState(() => _busy = true);
+    try {
+      final r = await ref.read(learningRepositoryProvider).attemptDetail(a.id);
+      if (!mounted) return;
+      setState(() {
+        _result = r;
+        _past = true;
+        _stage = _Stage.result;
+      });
+    } catch (e) {
+      if (mounted) showMessage(context, errorText(e, context));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Every stored attempt counts, submitted or not (server rule).
+  int get _used => _attempts.length;
+  bool get _noneLeft => _quiz != null && _used >= _quiz!.maxAttempts;
 
   Future<void> _start() async {
     setState(() => _busy = true);
@@ -94,6 +132,8 @@ class _QuizState extends ConsumerState<QuizScreen> {
         _attemptId = id;
         _choices.clear();
         _text.clear();
+        _index = 0;
+        _past = false;
         _stage = _Stage.answering;
       });
     } catch (e) {
@@ -123,9 +163,12 @@ class _QuizState extends ConsumerState<QuizScreen> {
       final r = await ref
           .read(learningRepositoryProvider)
           .submit(_attemptId!, answers);
+      final past = await _loadAttempts(_quiz!.id);
       if (mounted) {
         setState(() {
           _result = r;
+          _attempts = past;
+          _past = false;
           _stage = _Stage.result;
         });
       }
@@ -162,6 +205,7 @@ class _QuizState extends ConsumerState<QuizScreen> {
         const SizedBox(height: 8),
         Text(context.l10n.passMark(q.passingScore)),
         Text(context.l10n.attemptsAllowed(q.maxAttempts)),
+        Text(context.l10n.attemptsUsedOf(_used, q.maxAttempts)),
         if (q.timeLimitMinutes != null)
           Text(context.l10n.suggestedTime(q.timeLimitMinutes!)),
         if (_questions.any((x) => x.kind == QuestionKind.shortAnswer)) ...[
@@ -170,49 +214,105 @@ class _QuizState extends ConsumerState<QuizScreen> {
         ],
         const SizedBox(height: 24),
         FilledButton(
-          onPressed: _busy ? null : _start,
-          child: Text(_busy ? context.l10n.starting : context.l10n.startQuiz),
+          onPressed: _busy || _noneLeft ? null : _start,
+          child: Text(
+            _busy
+                ? context.l10n.starting
+                : _noneLeft
+                ? context.l10n.noAttemptsLeft
+                : context.l10n.startQuiz,
+          ),
         ),
+        if (_attempts.any((a) => a.submitted)) ...[
+          const SizedBox(height: 24),
+          Text(
+            context.l10n.yourAttempts,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          for (final a in _attempts.where((a) => a.submitted).toList().reversed)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(
+                a.passed ? Icons.check_circle : Icons.cancel_outlined,
+                color: a.passed ? Colors.green : Colors.redAccent,
+              ),
+              title: Text(
+                '${a.percentage}% · '
+                '${a.passed ? context.l10n.attemptPassed : context.l10n.attemptFailed}',
+              ),
+              subtitle: a.submittedAt == null
+                  ? null
+                  : Text(DateFormat.yMMMd().add_jm().format(a.submittedAt!)),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: _busy ? null : () => _openAttempt(a),
+            ),
+        ],
       ],
     );
   }
 
   Widget _answering() {
-    final unanswered = _questions.where((q) => !_answered(q)).length;
+    final total = _questions.length;
+    final q = _questions[_index];
+    final last = _index == total - 1;
+    final unanswered = _questions.where((x) => !_answered(x)).length;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        for (var i = 0; i < _questions.length; i++) ...[
-          Text(
-            '${i + 1}. ${_questions[i].text}',
-            style: Theme.of(context).textTheme.titleSmall,
+        Text(
+          context.l10n.questionNOfTotal(_index + 1, total),
+          style: Theme.of(context).textTheme.labelLarge,
+        ),
+        const SizedBox(height: 8),
+        LinearProgressIndicator(value: (_index + 1) / total),
+        const SizedBox(height: 20),
+        Text(q.text, style: Theme.of(context).textTheme.titleMedium),
+        if (q.multi)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(context.l10n.selectAllThatApply),
           ),
-          if (_questions[i].multi)
-            Padding(
-              padding: EdgeInsets.only(top: 2),
-              child: Text(context.l10n.selectAllThatApply),
-            ),
-          if (_questions[i].kind == QuestionKind.shortAnswer)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: TextField(
-                decoration: InputDecoration(labelText: context.l10n.yourAnswer),
-                onChanged: (v) => setState(() => _text[_questions[i].id] = v),
+        const SizedBox(height: 8),
+        if (q.kind == QuestionKind.shortAnswer)
+          TextFormField(
+            key: ValueKey(q.id),
+            initialValue: _text[q.id],
+            decoration: InputDecoration(labelText: context.l10n.yourAnswer),
+            onChanged: (v) => setState(() => _text[q.id] = v),
+          )
+        else
+          for (final o in q.options) _option(q, o),
+        const SizedBox(height: 20),
+        Row(
+          children: [
+            if (_index > 0)
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: _busy ? null : () => setState(() => _index--),
+                  child: Text(context.l10n.previous),
+                ),
               ),
-            )
-          else
-            for (final o in _questions[i].options) _option(_questions[i], o),
-          const SizedBox(height: 16),
-        ],
-        FilledButton(
-          onPressed: _busy ? null : _submit,
-          child: Text(
-            _busy
-                ? context.l10n.submitting
-                : unanswered > 0
-                ? context.l10n.submitUnanswered(unanswered)
-                : context.l10n.submitAnswers,
-          ),
+            if (_index > 0) const SizedBox(width: 12),
+            Expanded(
+              flex: 2,
+              child: FilledButton(
+                onPressed: _busy
+                    ? null
+                    : last
+                    ? _submit
+                    : () => setState(() => _index++),
+                child: Text(
+                  last
+                      ? (_busy
+                            ? context.l10n.submitting
+                            : unanswered > 0
+                            ? context.l10n.submitUnanswered(unanswered)
+                            : context.l10n.submitAnswers)
+                      : context.l10n.nextQuestion,
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -263,7 +363,7 @@ class _QuizState extends ConsumerState<QuizScreen> {
         ),
         Center(child: Text(context.l10n.pointsOf(r.score, r.maxScore))),
         const SizedBox(height: 20),
-        if (r.passed && widget.onPassed != null)
+        if (!_past && r.passed && widget.onPassed != null)
           FilledButton(
             onPressed: () {
               Navigator.of(context).pop();
@@ -273,7 +373,9 @@ class _QuizState extends ConsumerState<QuizScreen> {
           ),
         OutlinedButton(
           onPressed: () => setState(() => _stage = _Stage.intro),
-          child: Text(context.l10n.tryAgain),
+          child: Text(
+            _past ? context.l10n.backToAttempts : context.l10n.tryAgain,
+          ),
         ),
         const SizedBox(height: 16),
         for (final q in r.questions)
@@ -286,10 +388,29 @@ class _QuizState extends ConsumerState<QuizScreen> {
                 color: q.isCorrect == true ? Colors.green : Colors.redAccent,
               ),
               title: Text(q.text),
-              subtitle: q.explanation == null ? null : Text(q.explanation!),
+              subtitle: _reviewText(q),
             ),
           ),
       ],
     );
+  }
+
+  /// Your answer and the correct one (only when the server sent options).
+  Widget? _reviewText(QuestionResult q) {
+    final lines = <String>[
+      if (q.isCorrect == null)
+        context.l10n.notAnswered
+      else if (q.yourAnswer != null)
+        context.l10n.yourAnswerIs(q.yourAnswer!),
+      if (q.isCorrect != true && q.correctAnswers.isNotEmpty)
+        context.l10n.correctAnswerIs(q.correctAnswers.join(', ')),
+      if (q.explanation != null) q.explanation!,
+    ];
+    return lines.isEmpty
+        ? null
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [for (final l in lines) Text(l)],
+          );
   }
 }

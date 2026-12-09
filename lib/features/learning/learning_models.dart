@@ -303,10 +303,70 @@ class QuizQuestion {
 }
 
 class QuestionResult {
-  const QuestionResult(this.text, this.isCorrect, this.explanation);
+  const QuestionResult(
+    this.text,
+    this.isCorrect,
+    this.explanation, {
+    this.yourAnswer,
+    this.correctAnswers = const [],
+  });
   final String text;
   final bool? isCorrect; // null = unanswered
   final String? explanation;
+
+  /// Text of the option the learner picked (single choice only: the server
+  /// reports just the first selected option), and the correct option texts.
+  final String? yourAnswer;
+  final List<String> correctAnswers;
+
+  factory QuestionResult.fromJson(Map<String, dynamic> q) {
+    final options = [
+      for (final o in ((q['options'] as List?) ?? const []))
+        if (o is Map) o,
+    ];
+    final selectedId = q['selectedOptionId'];
+    String? mine;
+    for (final o in options) {
+      if (selectedId != null && o['id'] == selectedId) mine = '${o['text']}';
+    }
+    return QuestionResult(
+      '${q['questionText'] ?? ''}',
+      q['isCorrect'] as bool?,
+      q['explanation'] as String?,
+      yourAnswer: mine,
+      correctAnswers: [
+        for (final o in options)
+          if (o['isCorrect'] == true) '${o['text']}',
+      ],
+    );
+  }
+}
+
+/// One row of `GET /assessment/attempts/me?quizId=` (`QuizAttemptResponse`).
+class QuizAttemptSummary {
+  const QuizAttemptSummary({
+    required this.id,
+    required this.score,
+    required this.maxScore,
+    required this.status,
+    this.submittedAt,
+  });
+  final String id, status;
+  final int score, maxScore;
+  final DateTime? submittedAt;
+
+  bool get submitted => status.toUpperCase() != 'IN_PROGRESS';
+  bool get passed => status.toUpperCase() == 'PASSED';
+  int get percentage => maxScore <= 0 ? 0 : (score * 100) ~/ maxScore;
+
+  factory QuizAttemptSummary.fromJson(Map<String, dynamic> j) =>
+      QuizAttemptSummary(
+        id: j['id'] as String,
+        score: (j['score'] as num?)?.toInt() ?? 0,
+        maxScore: (j['maxScore'] as num?)?.toInt() ?? 0,
+        status: (j['status'] as String?) ?? '',
+        submittedAt: DateTime.tryParse('${j['submittedAt'] ?? ''}'),
+      );
 }
 
 /// `QuizAttemptDetailResponse`. `score` and `maxScore` are POINTS and there is
@@ -334,11 +394,7 @@ class QuizResult {
     status: (j['status'] as String?) ?? '',
     questions: [
       for (final q in ((j['questionResults'] as List?) ?? const []))
-        QuestionResult(
-          '${(q as Map)['questionText'] ?? ''}',
-          q['isCorrect'] as bool?,
-          q['explanation'] as String?,
-        ),
+        QuestionResult.fromJson((q as Map).cast<String, dynamic>()),
     ],
   );
 }

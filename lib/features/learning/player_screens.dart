@@ -237,17 +237,20 @@ class _LessonState extends ConsumerState<LessonScreen> {
                       ),
                     ),
                   if (prev != null) const SizedBox(width: 12),
-                  Expanded(
-                    flex: 2,
-                    child: FilledButton(
-                      onPressed: _busy ? null : () => _complete(outline),
-                      child: Text(
-                        done
-                            ? context.l10n.nextLessonButton
-                            : context.l10n.markCompleteContinue,
+                  // A quiz lesson is completed by passing the quiz, not by a
+                  // button that would let the learner skip it.
+                  if (!(l.isQuiz && !done))
+                    Expanded(
+                      flex: 2,
+                      child: FilledButton(
+                        onPressed: _busy ? null : () => _complete(outline),
+                        child: Text(
+                          done
+                              ? context.l10n.nextLessonButton
+                              : context.l10n.markCompleteContinue,
+                        ),
                       ),
                     ),
-                  ),
                 ],
               ),
           ],

@@ -200,5 +200,16 @@
   "errorAvatarEmpty": "वह फ़ाइल खाली है।",
   "aboutCourse": "इस कोर्स के बारे में",
   "learnersCount": "{count} शिक्षार्थी",
-  "reviewsCount": "{count} समीक्षाएँ"
+  "reviewsCount": "{count} समीक्षाएँ",
+  "questionNOfTotal": "प्रश्न {n} / {total}",
+  "nextQuestion": "आगे",
+  "yourAttempts": "आपके प्रयास",
+  "attemptsUsedOf": "उपयोग किए गए प्रयास: {used} / {max}",
+  "noAttemptsLeft": "कोई प्रयास शेष नहीं",
+  "attemptPassed": "उत्तीर्ण",
+  "attemptFailed": "उत्तीर्ण नहीं",
+  "yourAnswerIs": "आपका उत्तर: {answer}",
+  "correctAnswerIs": "सही उत्तर: {answer}",
+  "notAnswered": "उत्तर नहीं दिया",
+  "backToAttempts": "प्रयासों पर वापस"
 }

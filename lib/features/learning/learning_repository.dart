@@ -78,6 +78,19 @@ class LearningRepository {
     return (d as Map)['id'] as String;
   }
 
+  /// All of my attempts at one quiz (a plain array), newest last as stored.
+  Future<List<QuizAttemptSummary>> attempts(String quizId) async =>
+      asObjectList(
+        await _api.get('/assessment/attempts/me', query: {'quizId': quizId}),
+      ).map(QuizAttemptSummary.fromJson).toList();
+
+  /// One attempt with per-question feedback.
+  Future<QuizResult> attemptDetail(String attemptId) async =>
+      QuizResult.fromJson(
+        await _api.get('/assessment/attempts/$attemptId')
+            as Map<String, dynamic>,
+      );
+
   /// [answers]: questionId to int (single, true-false), a list of ints (multiple)
   /// or String (short answer). Numbers must be JSON numbers, not strings.
   Future<QuizResult> submit(

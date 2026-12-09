@@ -1299,6 +1299,72 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'{count} reviews'**
   String reviewsCount(int count);
+
+  /// No description provided for @questionNOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {n} of {total}'**
+  String questionNOfTotal(int n, int total);
+
+  /// No description provided for @nextQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get nextQuestion;
+
+  /// No description provided for @yourAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Your attempts'**
+  String get yourAttempts;
+
+  /// No description provided for @attemptsUsedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempts used: {used} of {max}'**
+  String attemptsUsedOf(int used, int max);
+
+  /// No description provided for @noAttemptsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'No attempts left'**
+  String get noAttemptsLeft;
+
+  /// No description provided for @attemptPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Passed'**
+  String get attemptPassed;
+
+  /// No description provided for @attemptFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not passed'**
+  String get attemptFailed;
+
+  /// No description provided for @yourAnswerIs.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer: {answer}'**
+  String yourAnswerIs(String answer);
+
+  /// No description provided for @correctAnswerIs.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct answer: {answer}'**
+  String correctAnswerIs(String answer);
+
+  /// No description provided for @notAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'Not answered'**
+  String get notAnswered;
+
+  /// No description provided for @backToAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to attempts'**
+  String get backToAttempts;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

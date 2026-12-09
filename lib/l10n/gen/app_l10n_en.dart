@@ -676,4 +676,45 @@ class AppL10nEn extends AppL10n {
   String reviewsCount(int count) {
     return '$count reviews';
   }
+
+  @override
+  String questionNOfTotal(int n, int total) {
+    return 'Question $n of $total';
+  }
+
+  @override
+  String get nextQuestion => 'Next';
+
+  @override
+  String get yourAttempts => 'Your attempts';
+
+  @override
+  String attemptsUsedOf(int used, int max) {
+    return 'Attempts used: $used of $max';
+  }
+
+  @override
+  String get noAttemptsLeft => 'No attempts left';
+
+  @override
+  String get attemptPassed => 'Passed';
+
+  @override
+  String get attemptFailed => 'Not passed';
+
+  @override
+  String yourAnswerIs(String answer) {
+    return 'Your answer: $answer';
+  }
+
+  @override
+  String correctAnswerIs(String answer) {
+    return 'Correct answer: $answer';
+  }
+
+  @override
+  String get notAnswered => 'Not answered';
+
+  @override
+  String get backToAttempts => 'Back to attempts';
 }

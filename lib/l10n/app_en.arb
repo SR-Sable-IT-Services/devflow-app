@@ -372,5 +372,50 @@
         "type": "int"
       }
     }
-  }
+  },
+  "questionNOfTotal": "Question {n} of {total}",
+  "@questionNOfTotal": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "nextQuestion": "Next",
+  "yourAttempts": "Your attempts",
+  "attemptsUsedOf": "Attempts used: {used} of {max}",
+  "@attemptsUsedOf": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "noAttemptsLeft": "No attempts left",
+  "attemptPassed": "Passed",
+  "attemptFailed": "Not passed",
+  "yourAnswerIs": "Your answer: {answer}",
+  "@yourAnswerIs": {
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "correctAnswerIs": "Correct answer: {answer}",
+  "@correctAnswerIs": {
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "notAnswered": "Not answered",
+  "backToAttempts": "Back to attempts"
 }
