@@ -1,0 +1,286 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../shared/widgets.dart';
+import '../auth/auth_controller.dart';
+import '../payments/checkout_service.dart';
+import '../payments/payment_repository.dart';
+import 'course_card.dart';
+import 'course_models.dart';
+import 'course_repository.dart';
+
+class HomeScreen extends ConsumerWidget {
+  const HomeScreen({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(authProvider).value;
+    final enrollments = user == null ? null : ref.watch(myEnrollmentsProvider);
+    final featured = ref.watch(coursesProvider(const CourseQuery()));
+    return Scaffold(
+      appBar: AppBar(
+          title: Text(user == null ? 'Dev Flow Academy' : 'Hi, ${user.firstName}')),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          ref.invalidate(coursesProvider);
+          ref.invalidate(myEnrollmentsProvider);
+        },
+        child: ListView(padding: const EdgeInsets.all(16), children: [
+          if (enrollments?.value?.isNotEmpty ?? false) ...[
+            Text('Continue learning',
+                style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            for (final e in enrollments!.value!.take(2))
+              _EnrollmentTile(e),
+            const SizedBox(height: 16),
+          ],
+          Text('Featured courses',
+              style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
+          featured.when(
+            data: (l) => Column(children: [
+              for (final c in l.take(8))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: CourseCard(c, onTap: () => context.push('/course/${c.key}')),
+                ),
+            ]),
+            loading: () => const Padding(
+                padding: EdgeInsets.all(32),
+                child: Center(child: CircularProgressIndicator())),
+            error: (e, _) => ErrorView(e,
+                onRetry: () => ref.invalidate(coursesProvider)),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+class _EnrollmentTile extends StatelessWidget {
+  const _EnrollmentTile(this.e);
+  final Enrollment e;
+  @override
+  Widget build(BuildContext context) => Card(
+        child: ListTile(
+          title: Text(e.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+          subtitle: Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: LinearProgressIndicator(value: (e.progress / 100).clamp(0, 1)),
+          ),
+          trailing: Text('${e.progress.round()}%'),
+          onTap: () => context.push('/course/${e.courseId}'),
+        ),
+      );
+}
+
+class ExploreScreen extends ConsumerStatefulWidget {
+  const ExploreScreen({super.key});
+  @override
+  ConsumerState<ExploreScreen> createState() => _ExploreState();
+}
+
+class _ExploreState extends ConsumerState<ExploreScreen> {
+  CourseQuery _q = const CourseQuery();
+  final _ctrl = TextEditingController();
+
+  @override
+  Widget build(BuildContext context) {
+    final courses = ref.watch(coursesProvider(_q));
+    final cats = ref.watch(categoriesProvider).value ?? const <String>[];
+    return Scaffold(
+      appBar: AppBar(title: const Text('Explore')),
+      body: Column(children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: TextField(
+            controller: _ctrl,
+            textInputAction: TextInputAction.search,
+            decoration: const InputDecoration(
+                labelText: 'Search courses', prefixIcon: Icon(Icons.search)),
+            onSubmitted: (v) =>
+                setState(() => _q = CourseQuery(search: v.trim(), category: _q.category)),
+          ),
+        ),
+        if (cats.isNotEmpty)
+          SizedBox(
+            height: 48,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              children: [
+                for (final c in cats)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: FilterChip(
+                      label: Text(c),
+                      selected: _q.category == c,
+                      onSelected: (on) => setState(() => _q =
+                          CourseQuery(search: _q.search, category: on ? c : null)),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        Expanded(
+          child: courses.when(
+            data: (l) => l.isEmpty
+                ? const Center(child: Text('No courses match your search.'))
+                : ListView.separated(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: l.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    itemBuilder: (_, i) => CourseCard(l[i],
+                        onTap: () => context.push('/course/${l[i].key}')),
+                  ),
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (e, _) =>
+                ErrorView(e, onRetry: () => ref.invalidate(coursesProvider)),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+class CourseDetailScreen extends ConsumerStatefulWidget {
+  const CourseDetailScreen(this.keyOrId, {super.key});
+  final String keyOrId;
+  @override
+  ConsumerState<CourseDetailScreen> createState() => _DetailState();
+}
+
+class _DetailState extends ConsumerState<CourseDetailScreen> {
+  final _coupon = TextEditingController();
+  bool _busy = false;
+
+  Future<void> _act(Course c) async {
+    final user = ref.read(authProvider).value;
+    if (user == null) {
+      context.push('/login');
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      final code = _coupon.text.trim();
+      if (c.free) {
+        await ref.read(courseRepositoryProvider).enrollFree(c.id);
+      } else {
+        final pay = ref.read(paymentRepositoryProvider);
+        var payable = c.effectivePrice;
+        if (code.isNotEmpty) payable = (await pay.quote(code, c.id)).payable;
+        if (payable <= 0) {
+          await pay.redeemCoupon(code, c.id);
+        } else {
+          await CheckoutService(pay).payForCourse(
+              courseId: c.id,
+              coupon: code,
+              email: user.email,
+              name: user.fullName);
+        }
+      }
+      ref.invalidate(myEnrollmentsProvider);
+      if (mounted) showMessage(context, 'You are enrolled. Happy learning!');
+    } catch (e) {
+      if (mounted) showMessage(context, errorText(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final course = ref.watch(courseProvider(widget.keyOrId));
+    return Scaffold(
+      appBar: AppBar(),
+      body: course.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => ErrorView(e,
+            onRetry: () => ref.invalidate(courseProvider(widget.keyOrId))),
+        data: (c) {
+          final enrolled = ref.watch(myEnrollmentsProvider).value
+                  ?.any((e) => e.courseId == c.id) ??
+              false;
+          final modules = ref.watch(modulesProvider(c.id)).value ?? const [];
+          return ListView(padding: const EdgeInsets.all(16), children: [
+            if (c.thumbnailUrl != null)
+              ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: Image.network(c.thumbnailUrl!,
+                      height: 180,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => const SizedBox())),
+            const SizedBox(height: 16),
+            Text(c.title, style: Theme.of(context).textTheme.headlineSmall),
+            const SizedBox(height: 6),
+            Text([
+              if (c.instructorName != null) c.instructorName!,
+              if (c.difficultyLevel != null) c.difficultyLevel!,
+              if (c.estimatedDurationMinutes != null)
+                '${c.estimatedDurationMinutes} min',
+            ].join(' · ')),
+            const SizedBox(height: 12),
+            if (c.shortDescription ?? c.description case final d?) Text(d),
+            const SizedBox(height: 16),
+            if (modules.isNotEmpty) ...[
+              Text('Modules', style: Theme.of(context).textTheme.titleMedium),
+              for (var i = 0; i < modules.length; i++)
+                ListTile(
+                    dense: true,
+                    leading: Text('${i + 1}'),
+                    title: Text(modules[i].title)),
+              const SizedBox(height: 16),
+            ],
+            if (enrolled)
+              const Chip(label: Text('You are enrolled'))
+            else ...[
+              if (!c.free)
+                TextField(
+                    controller: _coupon,
+                    decoration: const InputDecoration(labelText: 'Coupon code (optional)')),
+              const SizedBox(height: 12),
+              FilledButton(
+                onPressed: _busy ? null : () => _act(c),
+                child: Text(_busy
+                    ? 'Please wait…'
+                    : c.free
+                        ? 'Enrol for free'
+                        : 'Buy for ₹${c.effectivePrice}'),
+              ),
+            ],
+          ]);
+        },
+      ),
+    );
+  }
+}
+
+class MyLearningScreen extends ConsumerWidget {
+  const MyLearningScreen({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(authProvider).value;
+    if (user == null) {
+      return Scaffold(
+          appBar: AppBar(title: const Text('My learning')),
+          body: SignInPrompt(
+              message: 'Sign in to see your courses and progress.',
+              onSignIn: () => context.push('/login')));
+    }
+    final list = ref.watch(myEnrollmentsProvider);
+    return Scaffold(
+      appBar: AppBar(title: const Text('My learning')),
+      body: list.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) =>
+            ErrorView(e, onRetry: () => ref.invalidate(myEnrollmentsProvider)),
+        data: (l) => l.isEmpty
+            ? const Center(child: Text('You have not enrolled in a course yet.'))
+            : ListView(
+                padding: const EdgeInsets.all(16),
+                children: [for (final e in l) _EnrollmentTile(e)]),
+      ),
+    );
+  }
+}
