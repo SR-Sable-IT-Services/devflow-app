@@ -1,0 +1,303 @@
+# Dev Flow Academy mobile app: master plan
+
+Status as of 2026-12-09. Facts about the backend come from
+`docs/reference/MOBILE_API_CONTRACT.md` (read from the code, not run) and product
+background from `docs/reference/MOBILE_APP_CONTEXT.md`. Where this plan states an
+opinion rather than a fact, it says so.
+
+Sizes are rough effort for one developer: **S** under 2 days, **M** 2 to 5 days,
+**L** 1 to 2 weeks. They are guesses, not commitments.
+
+---
+
+## 1. Decisions taken
+
+| # | Decision | Choice | Note |
+|---|---|---|---|
+| D1 | How paid courses are sold | **Razorpay inside the app** | Carries a store-review risk, see section 3. |
+| D2 | Framework | **Flutter** | Riverpod, go_router, Dio, secure storage. |
+| D3 | Social sign-in | **Yes: Google, plus Apple on iOS** | Needs backend B5 first. |
+| D6 | App id | `com.devflowacademy.app`, name "Dev Flow Academy" | Default, not yet confirmed by you. |
+| Env | Backend | **Production only** | No staging exists. See section 7. |
+| D4 | Offline lessons in v1 | No (milestone M9) | Recommendation. |
+| D5 | Push provider | FCM direct (Android) plus APNs via FCM | Recommendation, decide at M7. |
+| D7 | In-app analytics | Firebase Analytics + Crashlytics | Recommendation. |
+
+---
+
+## 2. Where we are
+
+### Built and tested (38 unit and widget tests, `flutter analyze` clean)
+- API client: Bearer mode, envelope unwrapping, one shared token refresh, friendly
+  messages for wrong password and locked accounts.
+- Auth: login, register, forgot password, logout, social sign-in client code.
+- Catalogue: home (continue learning), explore (search plus category), course detail.
+- Enrolment: free enrol, coupon quote, Razorpay checkout and server verification,
+  full-price coupon redemption.
+- Learning: course outline with progress, lesson reader (Markdown, images, code, YouTube,
+  files), mark complete (sends `courseId`), next and previous, summaries (published and AI
+  draft), quizzes (all four question types, attempts only used on tap).
+- Notifications list and badge, certificates (PDF download and share), account deletion UI.
+- Android and iOS configuration, brand fonts, icon and splash tooling (needs the logo).
+
+### Not built yet
+Profile editing and avatar, change password, reset-password deep link, public sample lessons,
+course reviews, topics, feedback and contact forms, dark/light switch, gamification,
+coding challenges, AI tutor, community, mentorship, subscriptions, push, offline.
+
+### Known gaps in what exists (fix in M1)
+- Not verified on a device or emulator at all. Nothing has been run on a phone.
+- Reviews, topics, public lessons, badges and others were never covered by the contract.
+- The outline screen makes one request per module (see risk R3).
+- No pagination on enrolments, notifications or "load more" in explore.
+- Lesson content for `EMBEDDED` blocks is skipped, not rendered.
+
+---
+
+## 3. Risks, ranked
+
+**R1. Store payment policy (high, decide now).**
+Apple's App Store rules generally require Apple in-app purchase for digital content consumed
+in the app, such as recorded courses, and Google Play generally requires Play Billing, with
+regional "user choice billing" programmes that include India. Razorpay inside the app for
+courses may be **rejected at review or removed later**. Mentorship sessions (a live service
+between people) are usually treated differently. I have not checked the current rules and
+they change, so verify them before building more checkout work. Options, cheapest first:
+1. **Android first with Razorpay**; on iOS show courses you already own and send buyers to
+   the website (check Apple's current wording on linking out).
+2. Ship Razorpay on both and accept review risk (not recommended for iOS).
+3. Add store billing for courses (needs backend B10, store fees, product mapping).
+Until you pick, keep the payment code isolated (it is: `features/payments`), and build the
+iOS purchase button behind a flag.
+
+**R2. Missing backend pieces block store release.** Account deletion (B1) is mandatory for
+both stores. Sign in with Apple is mandatory on iOS if Google sign-in is offered (B5).
+
+**R3. Rate limit is per IP: 100 requests per minute, 20 per minute on auth.** Phones behind
+one carrier or Wi-Fi share it. The outline needs 2 + modules requests. Mitigate with caching
+(M1) and with the single-call outline (B8).
+
+**R4. Production-only testing.** Every login and payment hits real data and real money.
+Mitigate with a local backend (section 7).
+
+**R5. Session lifetime.** Access token 15 min, refresh token fixed 7 days and not rotated, so
+every user must log in again every 7 days. A locked account keeps working until then
+(backend issue). Plan the login-again experience (M2).
+
+**R6. Timestamps have no time zone** and the server zone is not defined in code. Show dates
+(not times) until the backend states the zone.
+
+**R7. Unverified backend behaviours.** Contract items marked "static reading" (upload errors
+may be 500, `GET /coding/challenges/{id}` is 405, etc.) were not executed. Verify when we
+reach them.
+
+**R8. A user can already own a course and still pay for it again** (create-order does not
+check). The app prevents this by checking enrolment first; keep that check.
+
+---
+
+## 4. Backend work (separate repository), by milestone
+
+| ID | Item | Needed for | Priority | Size |
+|---|---|---|---|---|
+| B1 | `DELETE /users/me` (revoke refresh tokens, anonymise, keep payment records) | Store release (mandatory) | P0 | M |
+| B5 | `POST /auth/oauth/google` and `/apple` (ID token verify, reuse `findOrCreateOAuthUser`) | Social sign-in | P0 for D3 | M |
+| B3 | `GET /app/config` (min version per platform, maintenance, flags) | Forced updates | P0 | S |
+| B4 | `/.well-known/assetlinks.json` and `apple-app-site-association` on nginx | Deep links | P1 | S |
+| B8 | `GET /courses/{id}/outline` (modules, lessons, completed flags, progress) | Speed, rate limit | P1 | M |
+| B6 | Device tokens plus push sending from `NotificationServiceImpl.send` | Push | P1 | L |
+| B-N | Notification events for enrolment, certificate, badge, quiz | Useful notifications (today a learner only gets mentorship ones) | P1 | M |
+| B7 | Refresh-token rotation, revoke on password change, status check on refresh | Security | P1 | M |
+| B10 | Store billing verification | Only if R1 option 3 | P2 | L |
+| B11 | Email verification | Optional | P2 | M |
+| B13 | Offline bundle and batch progress | M9 | P2 | M |
+| B-fix | Quiz: hide `isCorrect` for IN_PROGRESS attempts and `explanation` before answering; `passed` field; ownership check on mark-read; map `ResponseStatusException` to 400 | Integrity | P1 | S |
+| B-sec | Rotate the live keys that ship as defaults in `application.yml` | Security | P0 | S |
+
+The app does not depend on any of these for **M1 to M4**, except B1 and B5 for their features.
+
+---
+
+## 5. Architecture and engineering rules
+
+```
+lib/
+  core/        config, theme, api client, token store, providers
+  shared/      small widgets used by several features
+  features/<name>/  models, repository, controller(s), screens   (one folder per area)
+```
+
+- **Data flow:** screen -> Riverpod provider -> repository -> `ApiClient`. Screens never touch
+  Dio. All JSON parsing lives in the feature's `*_models.dart` and is unit tested.
+- **Errors:** repositories throw `ApiException`; screens show `errorText(e)` (the server's
+  message). Never branch on `errorCode` (the backend replaces most codes with `BAD_REQUEST`);
+  branch on HTTP status, and on exact message only when unavoidable.
+- **Auth:** Bearer mode only, never send `X-Requested-With`. One shared refresh on 401.
+  Tokens live in the Keychain/Keystore, never in shared preferences.
+- **Money:** `price`, `offerPrice` are rupees; Razorpay `amount` is paise. Charge-affecting
+  numbers always come from the server. Never compute a price to charge on the client.
+- **Untrusted content:** Markdown is rendered natively (no raw HTML), `EMBEDDED` is never
+  executed, only http(s) links open.
+- **Tests:** every parser has a test written from a contract example; every repository call has
+  a request-shape test; screens get widget tests for the main states.
+- **Flavors:** `API_BASE_URL` via `--dart-define`; add `dev` and `prod` flavors at M1.
+- **Quality gate:** `flutter analyze` and `flutter test` must pass before every commit.
+
+---
+
+## 6. Milestones
+
+Each milestone ends in something you can install and try. Exit criteria are the definition of
+done.
+
+### M0. Foundation: DONE
+Project, theme, API client, auth, catalogue, checkout, player, quizzes, notifications,
+certificates, native config. **Remaining:** real logo (icon/splash), first device run.
+
+### M1. Make it real: run it, harden it (about 1 week)
+- [ ] Run on an Android phone against production with a **test account**; fix whatever the first
+      real responses break. Capture screenshots.
+- [ ] `dev`/`prod` flavors; a visible "environment" badge in debug builds.
+- [ ] Pagination: explore "load more", enrolments, notifications (default page size 20).
+- [ ] Cache and de-duplicate requests (outline, course); pull to refresh everywhere.
+- [ ] Offline/failed-network states and retry on every list; skeleton loaders (no spinner over
+      100 ms rule).
+- [ ] Session expiry flow: friendly "please sign in again" after 7 days; keep the user's place.
+- [ ] Empty states with one clear action each.
+- [ ] Accessibility pass: labels, 44 pt targets, contrast 4.5:1, text scaling to 200%.
+- [ ] Light/dark/system theme setting (stored locally).
+**Exit:** a tester completes sign up -> enrol free -> read -> quiz -> certificate on a real phone.
+
+### M2. Account and profile (about 1 week)
+- [ ] Edit profile (`PUT /users/me`: names 2 to 50 chars; avatar via multipart `file`, 5 MB,
+      jpeg/png/webp/gif; handle the possible 500 on bad uploads).
+- [ ] Change password (`PATCH /users/me/password`, 8 to 100 chars).
+- [ ] Reset-password screen from the email link (token is a UUID, valid 30 min, single use).
+- [ ] Settings: theme, notification preferences (local until B6), about, licences, privacy,
+      terms, support email, app version.
+- [ ] Account deletion works end to end once B1 ships.
+**Exit:** every account action in the contract is available in the app.
+
+### M3. Discovery completeness (about 1 week; needs contract request 2)
+- [ ] Public sample lessons without signing in (`/public/lessons`, TEXT and IMAGE only).
+- [ ] Topics pages, course reviews (list, add, delete own), related courses.
+- [ ] Share course and certificate links (`https://devflowacademy.com/courses/{slug}`).
+- [ ] Feedback and contact forms.
+- [ ] Onboarding and a welcome screen for signed-out users.
+**Exit:** a signed-out visitor can explore and read a free sample, then sign up.
+
+### M4. Learning depth (about 1 to 2 weeks)
+- [ ] Render `EMBEDDED` safely (sandboxed WebView, no JS bridge) or show an "open on the web" card.
+- [ ] Resume exactly where you stopped; lesson list shows duration, quiz and locked states.
+- [ ] Course completion screen with certificate and share.
+- [ ] Course quiz score (`GET /quiz-scores/courses/{courseId}`).
+- [ ] Gamification: XP, streak, badges (`/gamification/me/xp`, `/badges/me`), leaderboard.
+- [ ] Rate and review a course after completion.
+**Exit:** the learner loop feels complete: learn, be rewarded, get certified, review.
+
+### M5. Social sign-in and release hardening (about 1 to 2 weeks; needs B5, B1, B3)
+- [ ] Google and Apple sign-in end to end (client ids, SHA-1/SHA-256, entitlements).
+- [ ] Forced-update and maintenance screens from `GET /app/config`.
+- [ ] Crash reporting (Crashlytics), analytics events for funnel steps.
+- [ ] Deep links verified (B4): course, lesson and reset-password links open the app.
+- [ ] Privacy policy URL, data-safety form and Apple privacy labels.
+- [ ] Reviewer demo account, store screenshots (phone and tablet), content rating.
+**Exit:** internal testing track (Play) and TestFlight builds pass the stores' pre-checks.
+
+### M6. Payments done properly (about 1 to 2 weeks; after R1 is decided)
+- [ ] Apply the R1 decision per platform.
+- [ ] Razorpay test-mode run against a local backend with test keys: success, failure, cancel,
+      app killed mid-payment (re-verify on next open), duplicate verify (idempotent), coupon
+      partial and full, already-enrolled guard.
+- [ ] Recovery: if payment succeeded but verify failed, keep the payment id and retry verify.
+- [ ] Receipts and "my payments" if the backend exposes them.
+**Exit:** every payment path is tested in test mode; no path can charge twice.
+
+### M7. Push notifications and live updates (about 2 weeks; needs B6 and B-N)
+- [ ] FCM/APNs registration, token refresh, logout unregisters the device.
+- [ ] Notification permission prompt at a sensible moment (not on first launch).
+- [ ] Tapping a push opens the right screen (reuse `routeForActionUrl`).
+- [ ] Settings toggles per category.
+- [ ] Keep polling for the badge as a fallback (the socket accepts only the web cookie).
+**Exit:** enrolment, certificate and mentorship events arrive as pushes.
+
+### M8. Engagement features (about 3 to 4 weeks; needs contract request 2)
+Order by value: AI tutor (3 requests per day, show remaining via `/ai/usage`, handle 429),
+coding challenges (run and submit), community (threads, replies, votes), mentorship
+(browse, slots, book, pay, sessions, meet link, review, waitlist), subscriptions and plans.
+Each is its own mini-milestone with the same checklist: contract, models, repository,
+screens, tests.
+
+### M9. Offline and polish (about 2 to 3 weeks; needs B13)
+Offline lessons for enrolled courses with sync of completions, image resizing/CDN, tablet
+layouts, localisation (English first, then Hindi if wanted), performance budget (cold start
+under 2.5 s mid-range Android), accessibility audit, app size.
+
+### M10. Launch and operate
+Staged rollout (5% -> 20% -> 100%), crash-free sessions target at least 99%, support runbook,
+release train every 2 to 3 weeks, backend compatibility policy (`/api/v1` stays backward
+compatible; old app versions are supported for 3 months, enforced by B3).
+
+---
+
+## 7. Test strategy
+
+| Layer | What | Where |
+|---|---|---|
+| Unit | parsers, price rules, route mapping, quiz scoring display | `test/` (exists) |
+| Repository | exact request path, method, query, body (fake HTTP adapter) | `test/` (exists) |
+| Widget | each screen: loading, empty, error, data | add in M1 |
+| Integration | full flows on an emulator against a **fake server** | `integration_test/`, M1 |
+| End to end | login -> enrol -> lesson -> quiz -> certificate on a real device | manual checklist, then Maestro in M5 |
+| Payments | Razorpay **test keys** against a **local backend** | M6 |
+
+**Never run write tests against production.** Local backend: run the Spring Boot project and
+MySQL/Redis with Docker Compose, with `SERVER_PORT=8080 SERVER_SSL_ENABLED=false
+AUTH_COOKIE_SECURE=false` and the test Razorpay keys, then build the app with
+`--dart-define=API_BASE_URL=http://10.0.2.2:8080/api/v1` (Android emulator) so payments are fake.
+Android blocks plain http unless a debug-only network security config allows it: add it for
+debug builds only.
+
+---
+
+## 8. CI/CD
+
+- **GitHub Actions** on every push: `flutter analyze`, `flutter test`, build a debug APK.
+- **Release builds** on tags: signed AAB (Play) and IPA (App Store). iOS needs a macOS runner
+  or Codemagic. Keep signing keys in CI secrets, never in the repo.
+- **Versioning:** `pubspec.yaml` `version: x.y.z+build`; the build number must grow each upload.
+- **Distribution:** Play internal testing track and TestFlight for every release candidate.
+- **Environments:** `dev` (local or test backend), `prod`.
+
+---
+
+## 9. Store release checklist (M5 exit)
+
+- [ ] In-app account deletion (B1) and a web deletion URL for the data-safety form.
+- [ ] Sign in with Apple present if Google sign-in is offered on iOS.
+- [ ] Payments policy decision applied (R1) and the review notes explain the flow.
+- [ ] Privacy policy URL (`/privacy` exists), Google Play data-safety form, Apple privacy labels
+      (account data, purchase history, usage data, crash logs).
+- [ ] Demo account for reviewers with a free course and a paid-course coupon.
+- [ ] Icon, splash, screenshots (phone and tablet), feature graphic, short and long descriptions.
+- [ ] Content rating questionnaire, target age, support URL and email.
+- [ ] Release keystore stored safely and Play App Signing enabled.
+- [ ] Deep-link files live (B4), forced-update config live (B3).
+
+---
+
+## 10. What I still need from you
+
+1. **The logo** (`frontend/public/logo-1024x1024.png`, transparent background) to generate
+   the icon and splash: run `tools/apply_branding.sh`, or attach it here.
+2. **Payments policy choice (R1):** Android-first with Razorpay and no in-app purchase on iOS,
+   or something else. This changes M6.
+3. **Contract request 2** (below), so M3, M4 and M8 are built on facts.
+4. **Confirm the app id** `com.devflowacademy.app` (it is registered nowhere yet) and that you
+   own or will create the Google Play and Apple Developer accounts.
+5. **A test account on production** with a free course enrolment, and a local backend or test
+   Razorpay keys for M6.
+6. **Backend owner:** B1, B5, B3, B-sec first.
+
+### Contract request 2 (paste into the backend session)
+See `docs/BACKEND_CONTRACT_REQUEST_2.md`.
