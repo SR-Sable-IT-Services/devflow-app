@@ -1,4 +1,4 @@
-package com.devflowacademy.devflow_academy
+package com.devflowacademy.app
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/theme.dart';
 import 'features/certificates/certificates.dart';
+import 'features/notifications/notification_models.dart';
 import 'features/notifications/notification_repository.dart';
 import 'features/notifications/notifications_screen.dart';
 import 'features/auth/auth_screens.dart';
@@ -14,6 +15,13 @@ import 'features/learning/player_screens.dart';
 import 'features/profile/profile_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) => GoRouter(
+      // Universal / App Links arrive as web paths such as
+      // /courses/{slug}/lessons/{id}; translate them to app routes.
+      redirect: (context, state) {
+        final path = state.uri.path;
+        if (path.startsWith('/courses/')) return routeForActionUrl(path) ?? '/explore';
+        return null;
+      },
       routes: [
         StatefulShellRoute.indexedStack(
           builder: (context, state, shell) => AppShell(shell),
