@@ -193,11 +193,13 @@ certificates, native config. **Remaining:** real logo (icon/splash), first devic
 **Exit:** every account action in the contract is available in the app.
 
 ### M3. Discovery completeness (about 1 week; needs contract request 2)
+_Status: share and welcome done. Samples, topics, reviews, related, feedback/contact are
+blocked: `MOBILE_API_CONTRACT.md` stops at section 14 (request 2 not yet answered)._
 - [ ] Public sample lessons without signing in (`/public/lessons`, TEXT and IMAGE only).
 - [ ] Topics pages, course reviews (list, add, delete own), related courses.
-- [ ] Share course and certificate links (`https://devflowacademy.com/courses/{slug}`).
+- [x] Share course link (`https://devflowacademy.com/courses/{slug}`). Certificate share still open.
 - [ ] Feedback and contact forms.
-- [ ] Onboarding and a welcome screen for signed-out users.
+- [x] Welcome screen on first launch (browse, create account, sign in).
 **Exit:** a signed-out visitor can explore and read a free sample, then sign up.
 
 ### M4. Learning depth (about 1 to 2 weeks)

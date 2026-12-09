@@ -1,3 +1,5 @@
+import '../../core/config.dart';
+
 num _num(dynamic v) => v is num ? v : (num.tryParse('$v') ?? 0);
 
 class Course {
@@ -36,6 +38,9 @@ class Course {
 
   /// Public identifier for URLs/links (`/courses/{slug}`).
   String get key => slug.isNotEmpty ? slug : id;
+
+  /// The public web page for this course (also opens the app via App Links).
+  String get shareUrl => '${AppConfig.siteUrl}/courses/$key';
 
   factory Course.fromJson(Map<String, dynamic> j) => Course(
     id: j['id'] as String,

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../shared/nav.dart';
 import '../../shared/paged_list.dart';
+import '../../shared/sharing.dart';
 import '../../shared/states.dart';
 import '../../shared/widgets.dart';
 import '../auth/auth_controller.dart';
@@ -273,7 +274,19 @@ class _DetailState extends ConsumerState<CourseDetailScreen> {
   Widget build(BuildContext context) {
     final course = ref.watch(courseProvider(widget.keyOrId));
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(
+        actions: [
+          if (course.value case final c?)
+            IconButton(
+              tooltip: 'Share course',
+              icon: const Icon(Icons.share_outlined),
+              onPressed: () => ref.read(shareTextProvider)(
+                '${c.title}\n${c.shareUrl}',
+                subject: c.title,
+              ),
+            ),
+        ],
+      ),
       body: course.when(
         loading: () => const SkeletonList(count: 3, height: 140),
         error: (e, _) => ErrorState(

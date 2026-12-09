@@ -359,7 +359,7 @@ void main() {
   testWidgets('an expired session shows a notice with a Sign in action', (
     t,
   ) async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'onboarded_v1': true});
     final prefs = await SharedPreferences.getInstance();
     final container = ProviderContainer(
       overrides: [

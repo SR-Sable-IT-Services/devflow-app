@@ -17,6 +17,7 @@ import 'features/auth/auth_screens.dart';
 import 'features/courses/course_screens.dart';
 import 'features/learning/player_screens.dart';
 import 'features/profile/account_screens.dart';
+import 'features/onboarding/welcome_screen.dart';
 import 'features/profile/profile_screen.dart';
 import 'features/profile/settings_screen.dart';
 
@@ -26,12 +27,18 @@ final routerProvider = Provider<GoRouter>(
     // /courses/{slug}/lessons/{id}; translate them to app routes.
     redirect: (context, state) {
       final path = state.uri.path;
+      // First launch only; deep links and other routes are never intercepted.
+      if (path == '/' &&
+          !(ref.read(sharedPrefsProvider).getBool(onboardedKey) ?? false)) {
+        return '/welcome';
+      }
       if (path.startsWith('/courses/')) {
         return routeForActionUrl(path) ?? '/explore';
       }
       return null;
     },
     routes: [
+      GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell),
         branches: [
