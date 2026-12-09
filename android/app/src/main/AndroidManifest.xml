@@ -27,7 +27,7 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- App Links: https://devflowacademy.com/courses/{slug}. Verified once
+            <!-- App Links: https://devflowacademy.com/courses/{slug} and /reset-password?token=... Verified once
                  /.well-known/assetlinks.json is served (backend item B4);
                  until then these links just open in the browser. -->
             <intent-filter android:autoVerify="true">
@@ -37,6 +37,9 @@
                 <data android:scheme="https"
                       android:host="devflowacademy.com"
                       android:pathPrefix="/courses"/>
+                <data android:scheme="https"
+                      android:host="devflowacademy.com"
+                      android:pathPrefix="/reset-password"/>
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.

@@ -8,6 +8,7 @@ import 'core/app_state.dart';
 import 'core/config.dart';
 import 'core/theme.dart';
 import 'shared/nav.dart';
+import 'shared/validators.dart';
 import 'features/certificates/certificates.dart';
 import 'features/notifications/notification_models.dart';
 import 'features/notifications/notification_repository.dart';
@@ -15,6 +16,7 @@ import 'features/notifications/notifications_screen.dart';
 import 'features/auth/auth_screens.dart';
 import 'features/courses/course_screens.dart';
 import 'features/learning/player_screens.dart';
+import 'features/profile/account_screens.dart';
 import 'features/profile/profile_screen.dart';
 import 'features/profile/settings_screen.dart';
 
@@ -79,6 +81,20 @@ final routerProvider = Provider<GoRouter>(
         builder: (_, s) => LoginScreen(from: s.uri.queryParameters['from']),
       ),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+      GoRoute(
+        path: '/profile/edit',
+        builder: (_, _) => const EditProfileScreen(),
+      ),
+      GoRoute(
+        path: '/profile/password',
+        builder: (_, _) => const ChangePasswordScreen(),
+      ),
+      GoRoute(
+        path: '/reset-password',
+        builder: (_, s) => ResetPasswordScreen(
+          token: parseResetToken(s.uri.queryParameters['token'] ?? ''),
+        ),
+      ),
       GoRoute(
         path: '/register',
         builder: (_, s) => RegisterScreen(from: s.uri.queryParameters['from']),

@@ -60,6 +60,9 @@ class AuthController extends AsyncNotifier<AuthUser?> {
     state = const AsyncData(null);
   }
 
+  /// After a profile change the server returns the full user: keep it.
+  void setUser(AuthUser user) => state = AsyncData(user);
+
   Future<void> logout() async {
     await ref.read(authRepositoryProvider).logout();
     state = const AsyncData(null);

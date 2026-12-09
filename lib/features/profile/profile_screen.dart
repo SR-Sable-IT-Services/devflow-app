@@ -6,6 +6,7 @@ import '../../core/api/api_exception.dart';
 import '../../shared/widgets.dart';
 import '../../shared/nav.dart';
 import '../auth/auth_controller.dart';
+import 'account_screens.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -95,18 +96,23 @@ class ProfileScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         children: [
           ListTile(
-            leading: CircleAvatar(
-              backgroundImage: user.avatarUrl == null
-                  ? null
-                  : NetworkImage(user.avatarUrl!),
-              child: user.avatarUrl == null
-                  ? Text(user.firstName.isEmpty ? '?' : user.firstName[0])
-                  : null,
-            ),
+            leading: UserAvatar(user),
             title: Text(user.fullName),
             subtitle: Text(user.email),
           ),
           const Divider(),
+          ListTile(
+            leading: const Icon(Icons.edit_outlined),
+            title: const Text('Edit profile'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/profile/edit'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.lock_outline),
+            title: const Text('Change password'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/profile/password'),
+          ),
           ListTile(
             leading: const Icon(Icons.workspace_premium_outlined),
             title: const Text('Certificates'),

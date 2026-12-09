@@ -183,13 +183,13 @@ certificates, native config. **Remaining:** real logo (icon/splash), first devic
 **Exit:** a tester completes sign up -> enrol free -> read -> quiz -> certificate on a real phone.
 
 ### M2. Account and profile (about 1 week)
-- [ ] Edit profile (`PUT /users/me`: names 2 to 50 chars; avatar via multipart `file`, 5 MB,
+- [x] Edit profile (`PUT /users/me`: names 2 to 50 chars; avatar via multipart `file`, 5 MB,
       jpeg/png/webp/gif; handle the possible 500 on bad uploads).
-- [ ] Change password (`PATCH /users/me/password`, 8 to 100 chars).
-- [ ] Reset-password screen from the email link (token is a UUID, valid 30 min, single use).
-- [ ] Settings: theme, notification preferences (local until B6), about, licences, privacy,
-      terms, support email, app version.
-- [ ] Account deletion works end to end once B1 ships.
+- [x] Change password (`PATCH /users/me/password`, 8 to 100 chars).
+- [x] Reset-password screen from the email link (token is a UUID, valid 30 min, single use).
+- [x] Settings: theme, about, licences, privacy, app version. Notification preference
+      toggles deliberately deferred until push (B6) gives them an effect.
+- [ ] (UI done; needs backend B1) Account deletion works end to end once B1 ships.
 **Exit:** every account action in the contract is available in the app.
 
 ### M3. Discovery completeness (about 1 week; needs contract request 2)

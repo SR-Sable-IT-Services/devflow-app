@@ -70,6 +70,8 @@ class ApiClient {
     if (!ok) return h.next(e);
     try {
       o.extra['retried'] = true;
+      // A FormData can only be sent once; the retry needs a fresh copy.
+      if (o.data is FormData) o.data = (o.data as FormData).clone();
       final t = await tokens.read();
       if (t != null) o.headers['Authorization'] = 'Bearer ${t.access}';
       h.resolve(await dio.fetch(o));
@@ -111,6 +113,10 @@ class ApiClient {
     Object? body,
     Map<String, dynamic>? query,
   }) => _send(() => dio.post(path, data: body, queryParameters: query));
+
+  /// multipart/form-data upload (avatar).
+  Future<dynamic> postForm(String path, FormData form) =>
+      _send(() => dio.post(path, data: form));
 
   Future<dynamic> put(String path, {Object? body}) =>
       _send(() => dio.put(path, data: body));

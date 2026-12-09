@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/config.dart';
 import '../../shared/nav.dart';
+import '../../shared/validators.dart';
 import '../../shared/widgets.dart';
 import 'auth_controller.dart';
 import 'auth_repository.dart';
@@ -20,14 +21,6 @@ class _AuthScaffold extends StatelessWidget {
     ),
   );
 }
-
-String? _required(String? v) =>
-    (v == null || v.trim().isEmpty) ? 'This field is required' : null;
-String? _name(String? v) =>
-    (v == null || v.trim().length < 2) ? 'Use at least 2 characters' : null;
-String? _email(String? v) => (v == null || !v.contains('@') || !v.contains('.'))
-    ? 'Enter a valid email'
-    : null;
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key, this.from});
@@ -71,7 +64,7 @@ class _LoginState extends ConsumerState<LoginScreen> {
                 decoration: const InputDecoration(labelText: 'Email'),
                 keyboardType: TextInputType.emailAddress,
                 autofillHints: const [AutofillHints.email],
-                validator: _email,
+                validator: Validators.email,
                 autovalidateMode: AutovalidateMode.onUnfocus,
               ),
               const SizedBox(height: 16),
@@ -80,7 +73,7 @@ class _LoginState extends ConsumerState<LoginScreen> {
                 decoration: const InputDecoration(labelText: 'Password'),
                 obscureText: true,
                 autofillHints: const [AutofillHints.password],
-                validator: _required,
+                validator: (v) => Validators.required(v, 'Password'),
               ),
               const SizedBox(height: 20),
               FilledButton(
@@ -174,20 +167,20 @@ class _RegisterState extends ConsumerState<RegisterScreen> {
             TextFormField(
               controller: _first,
               decoration: const InputDecoration(labelText: 'First name'),
-              validator: _name,
+              validator: Validators.name,
             ),
             const SizedBox(height: 16),
             TextFormField(
               controller: _last,
               decoration: const InputDecoration(labelText: 'Last name'),
-              validator: _name,
+              validator: Validators.name,
             ),
             const SizedBox(height: 16),
             TextFormField(
               controller: _email0,
               decoration: const InputDecoration(labelText: 'Email'),
               keyboardType: TextInputType.emailAddress,
-              validator: _email,
+              validator: Validators.email,
             ),
             const SizedBox(height: 16),
             TextFormField(
@@ -218,23 +211,23 @@ class ForgotPasswordScreen extends ConsumerStatefulWidget {
 
 class _ForgotState extends ConsumerState<ForgotPasswordScreen> {
   final _email0 = TextEditingController();
-  bool _busy = false;
+  bool _busy = false, _sent = false;
+
+  @override
+  void dispose() {
+    _email0.dispose();
+    super.dispose();
+  }
 
   Future<void> _submit() async {
-    if (_email(_email0.text) != null) {
+    if (Validators.email(_email0.text) != null) {
       showMessage(context, 'Enter a valid email');
       return;
     }
     setState(() => _busy = true);
     try {
       await ref.read(authRepositoryProvider).forgotPassword(_email0.text);
-      if (mounted) {
-        showMessage(
-          context,
-          'If that account exists, a reset link is on its way.',
-        );
-        context.pop();
-      }
+      if (mounted) setState(() => _sent = true);
     } catch (e) {
       if (mounted) showMessage(context, errorText(e));
     } finally {
@@ -245,17 +238,34 @@ class _ForgotState extends ConsumerState<ForgotPasswordScreen> {
   @override
   Widget build(BuildContext context) => _AuthScaffold(
     title: 'Reset password',
-    children: [
-      TextField(
-        controller: _email0,
-        decoration: const InputDecoration(labelText: 'Email'),
-        keyboardType: TextInputType.emailAddress,
-      ),
-      const SizedBox(height: 20),
-      FilledButton(
-        onPressed: _busy ? null : _submit,
-        child: const Text('Send reset link'),
-      ),
-    ],
+    children: _sent
+        ? [
+            // The server answers the same whether or not the account exists.
+            const Text(
+              'If that email has an account, we have sent a reset link. '
+              'It works once and expires in 30 minutes.',
+            ),
+            const SizedBox(height: 20),
+            FilledButton(
+              onPressed: () => context.push('/reset-password'),
+              child: const Text('I have the link'),
+            ),
+            TextButton(
+              onPressed: _busy ? null : _submit,
+              child: const Text('Send it again'),
+            ),
+          ]
+        : [
+            TextField(
+              controller: _email0,
+              decoration: const InputDecoration(labelText: 'Email'),
+              keyboardType: TextInputType.emailAddress,
+            ),
+            const SizedBox(height: 20),
+            FilledButton(
+              onPressed: _busy ? null : _submit,
+              child: Text(_busy ? 'Sending…' : 'Send reset link'),
+            ),
+          ],
   );
 }
