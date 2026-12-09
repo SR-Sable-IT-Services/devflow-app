@@ -47,13 +47,28 @@ class EditProfileScreen extends ConsumerStatefulWidget {
 
 class _EditProfileState extends ConsumerState<EditProfileScreen> {
   final _form = GlobalKey<FormState>();
-  late final _first = TextEditingController(
-    text: ref.read(authProvider).value?.firstName,
-  );
-  late final _last = TextEditingController(
-    text: ref.read(authProvider).value?.lastName,
-  );
+  // Created in initState (not lazily): a lazy controller first touched in
+  // dispose() would read `ref` on an unmounted element and crash.
+  late final TextEditingController _first, _last;
   bool _busy = false, _photoBusy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _first = TextEditingController();
+    _last = TextEditingController();
+  }
+
+  bool _seeded = false;
+
+  /// Fills the fields once, from the first signed-in user we see (the
+  /// session may still be restoring when this screen opens).
+  void _seed(AuthUser? u) {
+    if (_seeded || u == null) return;
+    _seeded = true;
+    _first.text = u.firstName;
+    _last.text = u.lastName;
+  }
 
   bool get _changed {
     final u = ref.read(authProvider).value;
@@ -107,6 +122,7 @@ class _EditProfileState extends ConsumerState<EditProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(authProvider).value;
+    _seed(user);
     if (user == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Edit profile')),

@@ -256,6 +256,9 @@ Offline lessons for enrolled courses with sync of completions, image resizing/CD
 layouts, localisation (English first, then Hindi if wanted), performance budget (cold start
 under 2.5 s mid-range Android), accessibility audit, app size.
 
+_Accessibility pass done (automated): tap targets, labels and WCAG contrast are tested on the new
+screens in light and dark (`test/a11y_test.dart`). Still manual: TalkBack and VoiceOver on a device._
+
 ### M10. Launch and operate
 Staged rollout (5% -> 20% -> 100%), crash-free sessions target at least 99%, support runbook,
 release train every 2 to 3 weeks, backend compatibility policy (`/api/v1` stays backward

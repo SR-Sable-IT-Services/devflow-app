@@ -39,6 +39,9 @@ ThemeData buildTheme(Brightness b) {
         brightness: b,
       ).copyWith(
         primary: dark ? DfColors.primaryDark : DfColors.primaryLight,
+        // White on the purple fills passes WCAG AA in both modes (the
+        // generated dark onPrimary did not: 2.3:1).
+        onPrimary: Colors.white,
         secondary: dark ? DfColors.accentDark : DfColors.accentLight,
         surface: dark ? DfColors.surfaceDark : DfColors.surfaceLight,
         onSurface: dark ? DfColors.inkDark : DfColors.inkLight,
@@ -77,6 +80,20 @@ ThemeData buildTheme(Brightness b) {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
         side: BorderSide(color: scheme.outlineVariant),
+      ),
+    ),
+    // Purple text on the dark background is only about 3:1; the lighter
+    // accent keeps outlined and text buttons readable.
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: dark ? scheme.secondary : scheme.primary,
+        minimumSize: const Size.fromHeight(48),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: dark ? scheme.secondary : scheme.primary,
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
