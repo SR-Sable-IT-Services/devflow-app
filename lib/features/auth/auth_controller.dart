@@ -43,6 +43,11 @@ class AuthController extends AsyncNotifier<AuthUser?> {
   Future<void> google() => _run((r) => r.signInWithGoogle());
   Future<void> apple() => _run((r) => r.signInWithApple());
 
+  Future<void> deleteAccount({String? password}) async {
+    await ref.read(authRepositoryProvider).deleteAccount(password: password);
+    state = const AsyncData(null);
+  }
+
   Future<void> logout() async {
     await ref.read(authRepositoryProvider).logout();
     state = const AsyncData(null);

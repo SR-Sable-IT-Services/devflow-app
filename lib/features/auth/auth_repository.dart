@@ -87,6 +87,14 @@ class AuthRepository {
     }
   }
 
+  /// Needs backend B1 (`DELETE /users/me`). Not available yet on the server;
+  /// the call surfaces the server's error until it ships.
+  Future<void> deleteAccount({String? password}) async {
+    await _api.delete('/users/me',
+        body: {if (password != null && password.isNotEmpty) 'password': password});
+    await _tokens.clear();
+  }
+
   Future<void> logout() async {
     final t = await _tokens.read();
     try {

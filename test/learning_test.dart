@@ -5,7 +5,6 @@ import 'package:devflow_academy/core/storage/token_store.dart';
 import 'package:devflow_academy/features/learning/content_blocks.dart';
 import 'package:devflow_academy/features/learning/learning_models.dart';
 import 'package:devflow_academy/features/learning/learning_repository.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

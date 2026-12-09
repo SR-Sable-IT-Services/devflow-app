@@ -106,7 +106,19 @@ class ApiClient {
   Future<dynamic> patch(String path, {Object? body}) =>
       _send(() => dio.patch(path, data: body));
 
-  Future<dynamic> delete(String path) => _send(() => dio.delete(path));
+  Future<dynamic> delete(String path, {Object? body}) =>
+      _send(() => dio.delete(path, data: body));
+
+  /// Binary download (e.g. certificate PDF). Auth and refresh still apply.
+  Future<List<int>> getBytes(String path) async {
+    try {
+      final r = await dio.get<List<int>>(path,
+          options: Options(responseType: ResponseType.bytes));
+      return r.data ?? const [];
+    } on DioException catch (e) {
+      throw toApiException(e);
+    }
+  }
 
   Future<dynamic> _send(Future<Response> Function() call) async {
     try {
