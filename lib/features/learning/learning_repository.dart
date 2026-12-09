@@ -30,6 +30,11 @@ class LearningRepository {
   Future<LessonDetail> lesson(String id) async => LessonDetail.fromJson(
       await _api.get('/lessons/$id') as Map<String, dynamic>);
 
+  /// Ask for an AI summary when the lesson has none. The server limits how
+  /// many AI requests a learner may make per day and answers 429 beyond that.
+  Future<void> requestSummary(String lessonId) =>
+      _api.post('/lessons/$lessonId/summary/request');
+
   Future<void> start(String lessonId) =>
       _api.post('/learning/progress/lesson/$lessonId/start');
 

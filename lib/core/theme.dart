@@ -1,5 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 
+/// Bundled brand fonts: display Bricolage Grotesque, body Inter, code
+/// JetBrains Mono. All are variable fonts, so the weight is set on the `wght`
+/// axis explicitly as well as through [FontWeight].
+class DfFonts {
+  static const body = 'Inter';
+  static const displayFamily = 'BricolageGrotesque';
+  static const mono = 'JetBrainsMono';
+
+  static TextStyle display(TextStyle? base, {FontWeight weight = FontWeight.w700}) =>
+      (base ?? const TextStyle()).copyWith(
+        fontFamily: displayFamily,
+        fontWeight: weight,
+        fontVariations: [FontVariation('wght', weight.value.toDouble())],
+      );
+}
+
 /// "Midnight Developer" tokens from the web app (variables.css).
 class DfColors {
   static const primaryLight = Color(0xFF6D28D9);
@@ -24,8 +40,15 @@ ThemeData buildTheme(Brightness b) {
     surface: dark ? DfColors.surfaceDark : DfColors.surfaceLight,
     onSurface: dark ? DfColors.inkDark : DfColors.inkLight,
   );
-  final base = ThemeData(colorScheme: scheme, useMaterial3: true);
-  final text = base.textTheme;
+  final base = ThemeData(
+      colorScheme: scheme, useMaterial3: true, fontFamily: DfFonts.body);
+  final text = base.textTheme.copyWith(
+    headlineLarge: DfFonts.display(base.textTheme.headlineLarge),
+    headlineMedium: DfFonts.display(base.textTheme.headlineMedium),
+    headlineSmall: DfFonts.display(base.textTheme.headlineSmall),
+    titleLarge: DfFonts.display(base.textTheme.titleLarge),
+    displaySmall: DfFonts.display(base.textTheme.displaySmall),
+  );
   return base.copyWith(
     textTheme: text,
     scaffoldBackgroundColor: dark ? const Color(0xFF0B1020) : const Color(0xFFF7F8FC),

@@ -113,10 +113,21 @@ class LessonDetail {
     required this.type,
     required this.blocks,
     this.summary,
+    this.summaryStatus,
   });
   final String id, title, type;
   final List<ContentBlock> blocks;
-  final String? summary;
+  final String? summary, summaryStatus;
+
+  /// The lesson has no published summary and none is already on its way, so
+  /// the learner may ask for one. `summaryStatus` values are not documented:
+  /// treat anything that looks pending as "already requested".
+  bool get canRequestSummary {
+    if (summary != null) return false;
+    final st = (summaryStatus ?? '').toUpperCase();
+    const pending = ['PENDING', 'REQUESTED', 'GENERATING', 'IN_PROGRESS', 'QUEUED', 'DRAFT'];
+    return !pending.contains(st);
+  }
 
   bool get isQuiz => type.toUpperCase() == 'QUIZ';
 
@@ -132,6 +143,7 @@ class LessonDetail {
       type: (_s(j, ['type', 'lessonType']) ?? 'TEXT').toUpperCase(),
       blocks: blocks.map(ContentBlock.fromJson).toList(),
       summary: _s(j, ['summary']),
+      summaryStatus: _s(j, ['summaryStatus']),
     );
   }
 }

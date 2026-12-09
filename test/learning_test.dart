@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'api_client_test.dart' show FakeAdapter, json200;
 
 void main() {
+  summaryTests();
   test('lesson blocks are sorted and typed', () {
     final l = LessonDetail.fromJson({
       'id': 'l1',
@@ -130,5 +131,34 @@ void main() {
     expect(find.text('Heading'), findsOneWidget);
     expect(find.textContaining('int x = 1;'), findsOneWidget);
     expect(find.text('java'), findsOneWidget);
+  });
+}
+
+void summaryTests() {
+  LessonDetail lesson({String? summary, String? status}) => LessonDetail.fromJson({
+        'id': 'l',
+        'title': 't',
+        'summary': ?summary,
+        'summaryStatus': ?status,
+        'contentBlocks': [],
+      });
+
+  group('summary request', () {
+    test('offered only when there is no summary and none is pending', () {
+      expect(lesson().canRequestSummary, isTrue);
+      expect(lesson(status: 'NONE').canRequestSummary, isTrue);
+      expect(lesson(summary: 'Short.').canRequestSummary, isFalse);
+      expect(lesson(status: 'pending').canRequestSummary, isFalse);
+      expect(lesson(status: 'GENERATING').canRequestSummary, isFalse);
+    });
+
+    test('posts to the request endpoint', () async {
+      final a = FakeAdapter((_) => json200(<String, Object>{}));
+      final repo = LearningRepository(ApiClient(
+          baseUrl: 'https://x', tokens: MemoryTokenStore(), adapter: a));
+      await repo.requestSummary('les1');
+      expect(a.requests.single.method, 'POST');
+      expect(a.requests.single.path, '/lessons/les1/summary/request');
+    });
   });
 }

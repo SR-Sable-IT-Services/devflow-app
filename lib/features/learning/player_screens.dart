@@ -69,6 +69,21 @@ class LessonScreen extends ConsumerStatefulWidget {
 
 class _LessonState extends ConsumerState<LessonScreen> {
   bool _busy = false;
+  bool _summaryAsked = false, _summaryBusy = false;
+
+  Future<void> _askSummary() async {
+    setState(() => _summaryBusy = true);
+    try {
+      await ref.read(learningRepositoryProvider).requestSummary(widget.lessonId);
+      if (!mounted) return;
+      setState(() => _summaryAsked = true);
+      showMessage(context, 'Summary requested. It will appear here once it is ready.');
+    } catch (e) {
+      if (mounted) showMessage(context, errorText(e));
+    } finally {
+      if (mounted) setState(() => _summaryBusy = false);
+    }
+  }
 
   @override
   void initState() {
@@ -127,6 +142,21 @@ class _LessonState extends ConsumerState<LessonScreen> {
                       Text(l.summary!),
                     ]),
               ),
+            ),
+          if (l.canRequestSummary)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: _summaryAsked
+                  ? const Chip(
+                      avatar: Icon(Icons.check, size: 18),
+                      label: Text('Summary requested'))
+                  : OutlinedButton.icon(
+                      onPressed: _summaryBusy ? null : _askSummary,
+                      icon: const Icon(Icons.auto_awesome_outlined),
+                      label: Text(_summaryBusy
+                          ? 'Requesting…'
+                          : 'Ask for a summary'),
+                    ),
             ),
           for (final b in l.blocks)
             Padding(

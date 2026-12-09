@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
+import '../../core/theme.dart';
 import 'learning_models.dart';
 
 /// Server content is sanitised, but treat it as untrusted: Markdown is
@@ -95,7 +96,7 @@ class CodeBlockView extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
           child: SelectableText(code,
               style: const TextStyle(
-                  fontFamily: 'monospace', color: Colors.white, height: 1.4)),
+                  fontFamily: DfFonts.mono, color: Colors.white, height: 1.4)),
         ),
       ]),
     );

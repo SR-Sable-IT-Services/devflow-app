@@ -71,6 +71,24 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  assets:
+    - assets/fonts/OFL-inter.txt
+    - assets/fonts/OFL-bricolagegrotesque.txt
+    - assets/fonts/OFL-jetbrainsmono.txt
+
+  # Variable fonts (SIL OFL, from google/fonts). Weight is applied through the
+  # wght axis, see lib/core/theme.dart.
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter.ttf
+    - family: BricolageGrotesque
+      fonts:
+        - asset: assets/fonts/BricolageGrotesque.ttf
+    - family: JetBrainsMono
+      fonts:
+        - asset: assets/fonts/JetBrainsMono.ttf
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg
