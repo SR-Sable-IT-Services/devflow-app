@@ -1,3 +1,7 @@
+// The Markdown package reads Flutter's own Material theme, so one import of it
+// is needed here despite the deprecation.
+// ignore_for_file: deprecated_member_use
+import 'package:flutter/material.dart' as fm show Theme, ThemeData;
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,10 +26,26 @@ class ContentBlockView extends StatelessWidget {
     final b = block;
     switch (b.type) {
       case BlockType.text:
-        return MarkdownBody(
-          data: b.body ?? '',
-          selectable: true,
-          onTapLink: (_, href, _) => openExternal(href),
+        final scheme = Theme.of(context).colorScheme;
+        // flutter_markdown_plus reads Flutter's own Material theme, not this
+        // app's (a different ThemeData type), so it came out light-themed:
+        // 1.1:1 contrast in dark mode. Give it a matching theme.
+        final md = fm.ThemeData(
+          brightness: scheme.brightness,
+          fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
+        );
+        return fm.Theme(
+          data: md.copyWith(
+            textTheme: md.textTheme.apply(
+              bodyColor: scheme.onSurface,
+              displayColor: scheme.onSurface,
+            ),
+          ),
+          child: MarkdownBody(
+            data: b.body ?? '',
+            selectable: true,
+            onTapLink: (_, href, _) => openExternal(href),
+          ),
         );
       case BlockType.image:
         if (b.mediaUrl == null) return const SizedBox.shrink();
