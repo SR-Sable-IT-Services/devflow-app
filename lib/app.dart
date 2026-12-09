@@ -17,6 +17,7 @@ import 'features/auth/auth_screens.dart';
 import 'features/courses/course_screens.dart';
 import 'features/learning/player_screens.dart';
 import 'features/profile/account_screens.dart';
+import 'features/learning/course_complete_screen.dart';
 import 'features/onboarding/welcome_screen.dart';
 import 'features/profile/profile_screen.dart';
 import 'features/profile/settings_screen.dart';
@@ -38,6 +39,10 @@ final routerProvider = Provider<GoRouter>(
       return null;
     },
     routes: [
+      GoRoute(
+        path: '/course/:id/complete',
+        builder: (_, s) => CourseCompleteScreen(s.pathParameters['id']!),
+      ),
       GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell),

@@ -20,8 +20,10 @@ class Certificate {
     this.courseTitle,
     this.issuedAt, [
     this.serverVerifyUrl,
+    this.courseId,
   ]);
   final String number, courseTitle;
+  final String? courseId;
   final DateTime? issuedAt;
   final String? serverVerifyUrl;
 
@@ -44,6 +46,7 @@ class Certificate {
       pick(['courseTitle', 'courseName', 'title'], 'Certificate'),
       DateTime.tryParse(pick(['issuedAt', 'issueDate', 'createdAt'], '')),
       j['verifyUrl'] as String?,
+      j['courseId'] as String?,
     );
   }
 }

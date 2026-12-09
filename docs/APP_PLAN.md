@@ -203,12 +203,15 @@ blocked: `MOBILE_API_CONTRACT.md` stops at section 14 (request 2 not yet answere
 **Exit:** a signed-out visitor can explore and read a free sample, then sign up.
 
 ### M4. Learning depth (about 1 to 2 weeks)
-- [ ] Render `EMBEDDED` safely (sandboxed WebView, no JS bridge) or show an "open on the web" card.
-- [ ] Resume exactly where you stopped; lesson list shows duration, quiz and locked states.
-- [ ] Course completion screen with certificate and share.
+- [x] `EMBEDDED` is never rendered; an "open on the web" card is shown (decision: no WebView).
+      The web link `/courses/{courseId}/lessons/{lessonId}` is an assumption to verify.
+- [x] Resume (Continue learning) and lesson list with type, length (assumes `duration` is seconds)
+      and completed state. Locked states: the contract has no per-lesson lock flag.
+- [x] Course completion screen with certificate and share.
 - [ ] Course quiz score (`GET /quiz-scores/courses/{courseId}`).
 - [ ] Gamification: XP, streak, badges (`/gamification/me/xp`, `/badges/me`), leaderboard.
 - [ ] Rate and review a course after completion.
+_Blocked on contract request 2 (sections 15, 17): quiz score, gamification, reviews._
 **Exit:** the learner loop feels complete: learn, be rewarded, get certified, review.
 
 ### M5. Social sign-in and release hardening (about 1 to 2 weeks; needs B5, B1, B3)

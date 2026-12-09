@@ -11,8 +11,11 @@ import 'learning_models.dart';
 /// rendered natively (raw HTML is not rendered) and EMBEDDED blocks are not
 /// executed at all.
 class ContentBlockView extends StatelessWidget {
-  const ContentBlockView(this.block, {super.key});
+  const ContentBlockView(this.block, {super.key, this.onOpenWeb});
   final ContentBlock block;
+
+  /// Opens this lesson on the website (for blocks the app does not render).
+  final VoidCallback? onOpenWeb;
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +52,16 @@ class ContentBlockView extends StatelessWidget {
           label: Text(b.body?.isNotEmpty == true ? b.body! : 'Open attachment'),
         );
       case BlockType.embedded:
+        // Instructor-authored HTML is never rendered in the app (no WebView,
+        // no script execution); point to the web page instead.
+        return Card(
+          child: ListTile(
+            leading: const Icon(Icons.open_in_browser),
+            title: const Text('Interactive content'),
+            subtitle: const Text('This part is best viewed on the web.'),
+            onTap: onOpenWeb,
+          ),
+        );
       case BlockType.unknown:
         return const SizedBox.shrink();
     }

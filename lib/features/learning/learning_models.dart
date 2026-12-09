@@ -26,6 +26,21 @@ class LessonItem {
 
   bool get isQuiz => type.toUpperCase() == 'QUIZ';
 
+  /// "8 min" (rounded up) or null when the length is unknown.
+  String? get durationLabel {
+    final d = durationSeconds;
+    if (d == null || d <= 0) return null;
+    return '${(d / 60).ceil()} min';
+  }
+
+  String get typeLabel => switch (type) {
+    'VIDEO' => 'Video',
+    'QUIZ' => 'Quiz',
+    'CODE' => 'Code',
+    'FILE' => 'Document',
+    _ => 'Reading',
+  };
+
   factory LessonItem.fromJson(Map<String, dynamic> j) => LessonItem(
     id: j['id'] as String,
     title: _s(j, ['title', 'name']) ?? 'Lesson',

@@ -2,8 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/config.dart';
 import '../../shared/states.dart';
 import '../../shared/widgets.dart';
+import '../certificates/certificates.dart';
 import '../courses/course_repository.dart';
 import 'content_blocks.dart';
 import 'learning_models.dart';
@@ -61,6 +63,13 @@ class OutlineScreen extends ConsumerWidget {
                         : Icons.radio_button_unchecked,
                   ),
                   title: Text(l.title),
+                  subtitle: Text(
+                    [
+                      l.typeLabel,
+                      ?l.durationLabel,
+                      if (o.completed.contains(l.id)) 'Completed',
+                    ].join(' · '),
+                  ),
                   onTap: () => context.push('/lesson/${l.id}?course=$courseId'),
                 ),
             ],
@@ -124,8 +133,14 @@ class _LessonState extends ConsumerState<LessonScreen> {
       if (next != null) {
         context.pushReplacement('/lesson/${next.id}?course=${widget.courseId}');
       } else {
-        showMessage(context, 'Course content complete. Nice work!');
-        context.pop();
+        // The server issues the certificate when the course reaches 100%.
+        ref.invalidate(certificatesProvider);
+        final all = ref.read(outlineProvider(courseId)).value;
+        if (all != null && all.nextUnfinished == null) {
+          context.pushReplacement('/course/$courseId/complete');
+        } else {
+          context.pop();
+        }
       }
     } catch (e) {
       if (mounted) showMessage(context, errorText(e));
@@ -175,7 +190,14 @@ class _LessonState extends ConsumerState<LessonScreen> {
             for (final b in l.blocks)
               Padding(
                 padding: const EdgeInsets.only(top: 16),
-                child: ContentBlockView(b),
+                child: ContentBlockView(
+                  b,
+                  onOpenWeb: widget.courseId == null
+                      ? null
+                      : () => openExternal(
+                          '${AppConfig.siteUrl}/courses/${widget.courseId}/lessons/${widget.lessonId}',
+                        ),
+                ),
               ),
             if (l.isQuiz && widget.courseId != null) ...[
               const SizedBox(height: 20),
