@@ -69,15 +69,15 @@ class LessonScreen extends ConsumerStatefulWidget {
 
 class _LessonState extends ConsumerState<LessonScreen> {
   bool _busy = false;
-  bool _summaryAsked = false, _summaryBusy = false;
+  SummaryResult? _requestedSummary;
+  bool _summaryBusy = false;
 
   Future<void> _askSummary() async {
     setState(() => _summaryBusy = true);
     try {
-      await ref.read(learningRepositoryProvider).requestSummary(widget.lessonId);
-      if (!mounted) return;
-      setState(() => _summaryAsked = true);
-      showMessage(context, 'Summary requested. It will appear here once it is ready.');
+      final r =
+          await ref.read(learningRepositoryProvider).requestSummary(widget.lessonId);
+      if (mounted) setState(() => _requestedSummary = r);
     } catch (e) {
       if (mounted) showMessage(context, errorText(e));
     } finally {
@@ -93,11 +93,14 @@ class _LessonState extends ConsumerState<LessonScreen> {
   }
 
   Future<void> _complete(CourseOutline? o) async {
+    final courseId = widget.courseId;
+    if (courseId == null) return;
     setState(() => _busy = true);
     try {
-      await ref.read(learningRepositoryProvider).complete(widget.lessonId);
+      await ref.read(learningRepositoryProvider).complete(widget.lessonId, courseId);
       ref.invalidate(myEnrollmentsProvider);
-      if (widget.courseId != null) ref.invalidate(outlineProvider(widget.courseId!));
+      ref.invalidate(continueLearningProvider);
+      ref.invalidate(outlineProvider(courseId));
       if (!mounted) return;
       final next = o?.neighbour(widget.lessonId, 1);
       if (next != null) {
@@ -130,50 +133,40 @@ class _LessonState extends ConsumerState<LessonScreen> {
             onRetry: () => ref.invalidate(lessonProvider(widget.lessonId))),
         data: (l) => ListView(padding: const EdgeInsets.all(16), children: [
           if (l.summary != null)
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Summary',
-                          style: Theme.of(context).textTheme.labelLarge),
-                      const SizedBox(height: 6),
-                      Text(l.summary!),
-                    ]),
-              ),
-            ),
-          if (l.canRequestSummary)
+            _SummaryCard(l.summary!, draft: false)
+          else if (_requestedSummary != null)
+            _SummaryCard(_requestedSummary!.summary,
+                draft: _requestedSummary!.isDraft)
+          else if (l.canRequestSummary)
             Align(
               alignment: Alignment.centerLeft,
-              child: _summaryAsked
-                  ? const Chip(
-                      avatar: Icon(Icons.check, size: 18),
-                      label: Text('Summary requested'))
-                  : OutlinedButton.icon(
-                      onPressed: _summaryBusy ? null : _askSummary,
-                      icon: const Icon(Icons.auto_awesome_outlined),
-                      label: Text(_summaryBusy
-                          ? 'Requesting…'
-                          : 'Ask for a summary'),
-                    ),
+              child: OutlinedButton.icon(
+                onPressed: _summaryBusy ? null : _askSummary,
+                icon: const Icon(Icons.auto_awesome_outlined),
+                label: Text(_summaryBusy ? 'Writing summary…' : 'Ask for a summary'),
+              ),
             ),
           for (final b in l.blocks)
             Padding(
               padding: const EdgeInsets.only(top: 16),
               child: ContentBlockView(b),
             ),
-          if (l.isQuiz) ...[
+          if (l.isQuiz && widget.courseId != null) ...[
             const SizedBox(height: 20),
             FilledButton(
               onPressed: () => Navigator.of(context).push(MaterialPageRoute(
                   builder: (_) => QuizScreen(
-                      lessonId: l.id, onPassedOrDone: () => _complete(outline)))),
+                      lessonId: l.id,
+                      courseId: widget.courseId!,
+                      onPassed: () => _complete(outline)))),
               child: const Text('Take the quiz'),
             ),
           ],
           const SizedBox(height: 24),
-          Row(children: [
+          if (widget.courseId == null)
+            const Text('Open this lesson from its course to track your progress.')
+          else
+            Row(children: [
             if (prev != null)
               Expanded(
                 child: OutlinedButton(
@@ -195,4 +188,22 @@ class _LessonState extends ConsumerState<LessonScreen> {
       ),
     );
   }
+}
+
+class _SummaryCard extends StatelessWidget {
+  const _SummaryCard(this.text, {required this.draft});
+  final String text;
+  final bool draft;
+  @override
+  Widget build(BuildContext context) => Card(
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(draft ? 'AI summary (draft, not yet reviewed)' : 'Summary',
+                style: Theme.of(context).textTheme.labelLarge),
+            const SizedBox(height: 6),
+            Text(text),
+          ]),
+        ),
+      );
 }

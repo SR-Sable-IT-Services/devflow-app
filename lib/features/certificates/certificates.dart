@@ -13,12 +13,14 @@ import '../../shared/widgets.dart';
 import '../auth/auth_controller.dart';
 
 class Certificate {
-  const Certificate(this.number, this.courseTitle, this.issuedAt);
+  const Certificate(this.number, this.courseTitle, this.issuedAt, [this.serverVerifyUrl]);
   final String number, courseTitle;
   final DateTime? issuedAt;
+  final String? serverVerifyUrl;
 
-  /// Public verification page on the website.
-  String get verifyUrl => '${AppConfig.siteUrl}/verify/$number';
+  /// Public verification page. `pdfUrl` from the API is an internal server
+  /// path and is never used.
+  String get verifyUrl => serverVerifyUrl ?? '${AppConfig.siteUrl}/verify/$number';
 
   factory Certificate.fromJson(Map<String, dynamic> j) {
     String pick(List<String> keys, String fallback) {
@@ -33,6 +35,7 @@ class Certificate {
       pick(['certificateNumber', 'number'], ''),
       pick(['courseTitle', 'courseName', 'title'], 'Certificate'),
       DateTime.tryParse(pick(['issuedAt', 'issueDate', 'createdAt'], '')),
+      j['verifyUrl'] as String?,
     );
   }
 }
@@ -49,7 +52,8 @@ class CertificateRepository {
 
   /// Downloads the PDF into the temp folder and returns the file.
   Future<File> download(String number) async {
-    final bytes = await _api.getBytes('/certificates/$number');
+    final bytes = await _api.getBytes('/certificates/$number',
+        expectContentType: 'application/pdf');
     final dir = await getTemporaryDirectory();
     final safe = number.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
     return File('${dir.path}/certificate-$safe.pdf').writeAsBytes(bytes);

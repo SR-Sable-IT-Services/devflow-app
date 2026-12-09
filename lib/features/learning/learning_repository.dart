@@ -30,16 +30,27 @@ class LearningRepository {
   Future<LessonDetail> lesson(String id) async => LessonDetail.fromJson(
       await _api.get('/lessons/$id') as Map<String, dynamic>);
 
-  /// Ask for an AI summary when the lesson has none. The server limits how
-  /// many AI requests a learner may make per day and answers 429 beyond that.
-  Future<void> requestSummary(String lessonId) =>
-      _api.post('/lessons/$lessonId/summary/request');
+  /// Generates (or returns the stored) summary right away. Limit: 5
+  /// generations a day per learner; the server answers 429 beyond that, and
+  /// 400 for quiz/code lessons or lessons with too little text.
+  Future<SummaryResult> requestSummary(String lessonId) async =>
+      SummaryResult.fromJson(await _api
+          .post('/lessons/$lessonId/summary/request') as Map<String, dynamic>);
 
   Future<void> start(String lessonId) =>
       _api.post('/learning/progress/lesson/$lessonId/start');
 
-  Future<void> complete(String lessonId) =>
-      _api.post('/learning/progress/lesson/$lessonId/complete');
+  /// `courseId` is effectively required: without it the server saves the
+  /// lesson as completed and then fails with 404 while updating course
+  /// progress.
+  Future<void> complete(String lessonId, String courseId) => _api.post(
+      '/learning/progress/lesson/$lessonId/complete',
+      query: {'courseId': courseId});
+
+  Future<List<ContinueItem>> continueLearning() async =>
+      asObjectList(await _api.get('/learning/continue-learning'))
+          .map(ContinueItem.fromJson)
+          .toList();
 
   // ---- quizzes (/assessment/**) ----
 
@@ -48,34 +59,25 @@ class LearningRepository {
           .map(QuizInfo.fromJson)
           .toList();
 
-  Future<String> startAttempt(String quizId) async {
-    final d = await _api.post('/assessment/quizzes/$quizId/attempts');
-    return (d as Map)['id'] as String;
-  }
-
   Future<List<QuizQuestion>> questions(String quizId) async =>
       asObjectList(await _api.get('/assessment/quizzes/$quizId/questions'))
           .map(QuizQuestion.fromJson)
           .toList();
 
-  /// [answers]: questionId -> selected option ids.
-  Future<QuizResult> submit(
-      String attemptId, Map<String, Set<String>> answers) async {
-    final d = await _api.post('/assessment/attempts/$attemptId/submit', body: {
-      'answers': [
-        for (final e in answers.entries)
-          {'questionId': e.key, 'selectedOptionIds': e.value.toList()},
-      ],
-    });
-    if (d is Map<String, dynamic> && _looksLikeResult(d)) {
-      return QuizResult.fromJson(d);
-    }
-    return QuizResult.fromJson(await _api
-        .get('/assessment/attempts/$attemptId') as Map<String, dynamic>);
+  /// Each call uses one of the quiz's attempts (default maximum 7), so call it
+  /// only when the learner actually starts. `enrollmentId` is required.
+  Future<String> startAttempt(String quizId, String enrollmentId) async {
+    final d = await _api.post('/assessment/quizzes/$quizId/attempts',
+        query: {'enrollmentId': enrollmentId});
+    return (d as Map)['id'] as String;
   }
 
-  static bool _looksLikeResult(Map<String, dynamic> d) =>
-      d.containsKey('score') || d.containsKey('percentage');
+  /// [answers]: questionId to int (single, true-false), a list of ints (multiple)
+  /// or String (short answer). Numbers must be JSON numbers, not strings.
+  Future<QuizResult> submit(String attemptId, Map<String, Object> answers) async =>
+      QuizResult.fromJson(await _api.post(
+          '/assessment/attempts/$attemptId/submit',
+          body: {'answers': answers}) as Map<String, dynamic>);
 }
 
 final learningRepositoryProvider = Provider<LearningRepository>(
@@ -83,6 +85,9 @@ final learningRepositoryProvider = Provider<LearningRepository>(
 
 final outlineProvider = FutureProvider.family<CourseOutline, String>(
     (ref, courseId) => ref.watch(learningRepositoryProvider).outline(courseId));
+
+final continueLearningProvider = FutureProvider<List<ContinueItem>>(
+    (ref) => ref.watch(learningRepositoryProvider).continueLearning());
 
 final lessonProvider = FutureProvider.family<LessonDetail, String>(
     (ref, id) => ref.watch(learningRepositoryProvider).lesson(id));

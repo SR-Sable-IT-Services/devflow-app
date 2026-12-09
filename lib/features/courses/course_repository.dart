@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/api/api_exception.dart';
 import '../../core/providers.dart';
 import 'course_models.dart';
 
@@ -31,10 +32,23 @@ class CourseRepository {
           .map(CourseModule.fromJson)
           .toList();
 
-  Future<List<Enrollment>> myEnrollments() async =>
-      asObjectList(await _api.get('/enrollments'))
-          .map(Enrollment.fromJson)
-          .toList();
+  /// `/learning/enrollments` supports sort/filter and caps `size` at 100.
+  Future<List<Enrollment>> myEnrollments() async => asObjectList(await _api
+          .get('/learning/enrollments', query: {'size': 100, 'sort': 'last_accessed'}))
+      .map(Enrollment.fromJson)
+      .toList();
+
+  /// My enrolment for one course, or null when not enrolled (the server
+  /// answers 404, which is how to ask "do I own this?").
+  Future<Enrollment?> enrollment(String courseId) async {
+    try {
+      return Enrollment.fromJson(await _api.get('/enrollments/courses/$courseId')
+          as Map<String, dynamic>);
+    } on ApiException catch (e) {
+      if (e.statusCode == 404) return null;
+      rethrow;
+    }
+  }
 
   /// Free courses only; paid ones go through payments.
   Future<void> enrollFree(String courseId) =>
@@ -59,3 +73,6 @@ final modulesProvider = FutureProvider.family<List<CourseModule>, String>(
 
 final myEnrollmentsProvider = FutureProvider<List<Enrollment>>(
     (ref) => ref.watch(courseRepositoryProvider).myEnrollments());
+
+final enrollmentProvider = FutureProvider.family<Enrollment?, String>(
+    (ref, courseId) => ref.watch(courseRepositoryProvider).enrollment(courseId));

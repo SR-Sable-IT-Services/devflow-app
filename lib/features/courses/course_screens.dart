@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../shared/widgets.dart';
 import '../auth/auth_controller.dart';
+import '../learning/learning_models.dart';
+import '../learning/learning_repository.dart';
 import '../payments/checkout_service.dart';
 import '../payments/payment_repository.dart';
 import 'course_card.dart';
@@ -15,7 +17,7 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider).value;
-    final enrollments = user == null ? null : ref.watch(myEnrollmentsProvider);
+    final cont = user == null ? null : ref.watch(continueLearningProvider);
     final featured = ref.watch(coursesProvider(const CourseQuery()));
     return Scaffold(
       appBar: AppBar(
@@ -23,15 +25,14 @@ class HomeScreen extends ConsumerWidget {
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(coursesProvider);
-          ref.invalidate(myEnrollmentsProvider);
+          ref.invalidate(continueLearningProvider);
         },
         child: ListView(padding: const EdgeInsets.all(16), children: [
-          if (enrollments?.value?.isNotEmpty ?? false) ...[
+          if (cont?.value?.isNotEmpty ?? false) ...[
             Text('Continue learning',
                 style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
-            for (final e in enrollments!.value!.take(2))
-              _EnrollmentTile(e),
+            for (final c in cont!.value!.take(3)) _ContinueTile(c),
             const SizedBox(height: 16),
           ],
           Text('Featured courses',
@@ -57,6 +58,26 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
+class _ContinueTile extends StatelessWidget {
+  const _ContinueTile(this.c);
+  final ContinueItem c;
+  @override
+  Widget build(BuildContext context) => Card(
+        child: ListTile(
+          title: Text(c.courseTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+          subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (c.nextLessonTitle != null) Text('Next: ${c.nextLessonTitle}'),
+            const SizedBox(height: 6),
+            LinearProgressIndicator(value: (c.progress / 100).clamp(0, 1)),
+          ]),
+          trailing: Text('${c.progress.round()}%'),
+          onTap: () => c.nextLessonId != null
+              ? context.push('/lesson/${c.nextLessonId}?course=${c.courseId}')
+              : context.push('/course/${c.courseId}/learn'),
+        ),
+      );
+}
+
 class _EnrollmentTile extends StatelessWidget {
   const _EnrollmentTile(this.e);
   final Enrollment e;
@@ -69,7 +90,7 @@ class _EnrollmentTile extends StatelessWidget {
             child: LinearProgressIndicator(value: (e.progress / 100).clamp(0, 1)),
           ),
           trailing: Text('${e.progress.round()}%'),
-          onTap: () => context.push('/course/${e.courseId}'),
+          onTap: () => context.push('/course/${e.courseId}/learn'),
         ),
       );
 }
@@ -98,8 +119,10 @@ class _ExploreState extends ConsumerState<ExploreScreen> {
             textInputAction: TextInputAction.search,
             decoration: const InputDecoration(
                 labelText: 'Search courses', prefixIcon: Icon(Icons.search)),
-            onSubmitted: (v) =>
-                setState(() => _q = CourseQuery(search: v.trim(), category: _q.category)),
+            onSubmitted: (v) => setState(() => _q = CourseQuery(
+                search: v.trim(),
+                // the server ignores the category while a search is active
+                category: v.trim().isEmpty ? _q.category : null)),
           ),
         ),
         if (cats.isNotEmpty)
@@ -167,9 +190,8 @@ class _DetailState extends ConsumerState<CourseDetailScreen> {
         await ref.read(courseRepositoryProvider).enrollFree(c.id);
       } else {
         final pay = ref.read(paymentRepositoryProvider);
-        var payable = c.effectivePrice;
-        if (code.isNotEmpty) payable = (await pay.quote(code, c.id)).payable;
-        if (payable <= 0) {
+        final covered = code.isNotEmpty && (await pay.quote(code, c.id)).free;
+        if (covered) {
           await pay.redeemCoupon(code, c.id);
         } else {
           await CheckoutService(pay).payForCourse(
@@ -179,7 +201,9 @@ class _DetailState extends ConsumerState<CourseDetailScreen> {
               name: user.fullName);
         }
       }
+      ref.invalidate(enrollmentProvider(c.id));
       ref.invalidate(myEnrollmentsProvider);
+      ref.invalidate(continueLearningProvider);
       if (mounted) showMessage(context, 'You are enrolled. Happy learning!');
     } catch (e) {
       if (mounted) showMessage(context, errorText(e));
@@ -198,9 +222,10 @@ class _DetailState extends ConsumerState<CourseDetailScreen> {
         error: (e, _) => ErrorView(e,
             onRetry: () => ref.invalidate(courseProvider(widget.keyOrId))),
         data: (c) {
-          final enrolled = ref.watch(myEnrollmentsProvider).value
-                  ?.any((e) => e.courseId == c.id) ??
-              false;
+          // GET /enrollments/courses/{id}: 404 means not enrolled. (Asking the
+          // list instead would miss courses beyond the first page.)
+          final enrolled =
+              ref.watch(enrollmentProvider(c.id)).value?.hasAccess ?? false;
           final modules = ref.watch(modulesProvider(c.id)).value ?? const [];
           return ListView(padding: const EdgeInsets.all(16), children: [
             if (c.thumbnailUrl != null)

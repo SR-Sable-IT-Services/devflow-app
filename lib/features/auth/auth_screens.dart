@@ -23,6 +23,8 @@ class _AuthScaffold extends StatelessWidget {
 
 String? _required(String? v) =>
     (v == null || v.trim().isEmpty) ? 'This field is required' : null;
+String? _name(String? v) =>
+    (v == null || v.trim().length < 2) ? 'Use at least 2 characters' : null;
 String? _email(String? v) => (v == null || !v.contains('@') || !v.contains('.'))
     ? 'Enter a valid email'
     : null;
@@ -149,12 +151,12 @@ class _RegisterState extends ConsumerState<RegisterScreen> {
             TextFormField(
                 controller: _first,
                 decoration: const InputDecoration(labelText: 'First name'),
-                validator: _required),
+                validator: _name),
             const SizedBox(height: 16),
             TextFormField(
                 controller: _last,
                 decoration: const InputDecoration(labelText: 'Last name'),
-                validator: _required),
+                validator: _name),
             const SizedBox(height: 16),
             TextFormField(
                 controller: _email0,

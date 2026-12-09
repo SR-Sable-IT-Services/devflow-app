@@ -18,7 +18,7 @@ class AuthUser {
         email: (j['email'] as String?) ?? '',
         firstName: (j['firstName'] as String?) ?? '',
         lastName: (j['lastName'] as String?) ?? '',
-        role: (j['role'] as String?) ?? 'STUDENT',
+        role: (j['role'] as String?) ?? 'USER',
         avatarUrl: j['avatarUrl'] as String?,
       );
 }

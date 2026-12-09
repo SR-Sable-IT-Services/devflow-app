@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 // Parsing is deliberately tolerant: the backend DTOs were not available when
 // this was written, so each field accepts the likely spellings. If a real
 // response differs, fix it here and nowhere else.
@@ -28,7 +30,7 @@ class LessonItem {
         id: j['id'] as String,
         title: _s(j, ['title', 'name']) ?? 'Lesson',
         type: (_s(j, ['type', 'lessonType']) ?? 'TEXT').toUpperCase(),
-        durationSeconds: (j['durationSeconds'] as num?)?.toInt(),
+        durationSeconds: (j['duration'] as num?)?.toInt(),
         isFreePreview: j['isFreePreview'] == true || j['freePreview'] == true,
       );
 }
@@ -99,9 +101,15 @@ class ContentBlock {
       'EMBEDDED' => BlockType.embedded,
       _ => BlockType.unknown,
     };
+    final body = j['contentBody'] as String?;
+    var media = j['mediaUrl'] as String?;
+    if (t == BlockType.video && (media == null || media.isEmpty)) {
+      // "usually a YouTube address in mediaUrl or contentBody"
+      media = (body != null && body.trim().startsWith('http')) ? body.trim() : null;
+    }
     return ContentBlock(t,
-        body: j['contentBody'] as String?,
-        mediaUrl: j['mediaUrl'] as String?,
+        body: body,
+        mediaUrl: media,
         language: j['codeLanguage'] as String?);
   }
 }
@@ -117,96 +125,197 @@ class LessonDetail {
   });
   final String id, title, type;
   final List<ContentBlock> blocks;
-  final String? summary, summaryStatus;
 
-  /// The lesson has no published summary and none is already on its way, so
-  /// the learner may ask for one. `summaryStatus` values are not documented:
-  /// treat anything that looks pending as "already requested".
-  bool get canRequestSummary {
-    if (summary != null) return false;
-    final st = (summaryStatus ?? '').toUpperCase();
-    const pending = ['PENDING', 'REQUESTED', 'GENERATING', 'IN_PROGRESS', 'QUEUED', 'DRAFT'];
-    return !pending.contains(st);
-  }
+  /// Non-null only when the summary is PUBLISHED (reviewed). An AI draft is
+  /// never included here; `summaryStatus` is then `AI_DRAFT`.
+  final String? summary, summaryStatus;
 
   bool get isQuiz => type.toUpperCase() == 'QUIZ';
 
+  /// Quiz and coding lessons never get a summary (the server answers 400).
+  bool get canRequestSummary => summary == null && !isQuiz && type != 'CODE';
+
   factory LessonDetail.fromJson(Map<String, dynamic> j) {
-    final blocks = ((j['contentBlocks'] as List?) ?? const [])
+    final raw = ((j['contentBlocks'] as List?) ?? const [])
         .cast<Map<String, dynamic>>()
         .toList()
       ..sort((a, b) => ((a['sortOrder'] as num?) ?? 0)
           .compareTo((b['sortOrder'] as num?) ?? 0));
+    final type = (_s(j, ['type', 'lessonType']) ?? 'TEXT').toUpperCase();
+    final blocks = raw.map(ContentBlock.fromJson).toList();
+
+    // VIDEO and FILE lessons may carry their media in `contentUrl` instead of
+    // in blocks. It is null unless the caller has access.
+    final url = _s(j, ['contentUrl']);
+    if (url != null && !blocks.any((b) => b.mediaUrl != null)) {
+      if (type == 'VIDEO') {
+        blocks.insert(0, ContentBlock(BlockType.video, mediaUrl: url));
+      } else if (type == 'FILE') {
+        blocks.insert(0, ContentBlock(BlockType.file, mediaUrl: url));
+      }
+    }
     return LessonDetail(
       id: j['id'] as String,
       title: _s(j, ['title', 'name']) ?? 'Lesson',
-      type: (_s(j, ['type', 'lessonType']) ?? 'TEXT').toUpperCase(),
-      blocks: blocks.map(ContentBlock.fromJson).toList(),
+      type: type,
+      blocks: blocks,
       summary: _s(j, ['summary']),
       summaryStatus: _s(j, ['summaryStatus']),
     );
   }
 }
 
+/// Response of `POST /lessons/{id}/summary/request`. Generated on the spot,
+/// so there is no "pending" state. A draft is not reviewed: say so.
+class SummaryResult {
+  const SummaryResult(this.summary, this.status);
+  final String summary, status;
+  bool get isDraft => status.toUpperCase() == 'AI_DRAFT';
+  factory SummaryResult.fromJson(Map<String, dynamic> j) =>
+      SummaryResult((j['summary'] as String?) ?? '', (j['status'] as String?) ?? 'AI_DRAFT');
+}
+
 // ---------------- quizzes ----------------
 
 class QuizInfo {
-  const QuizInfo(this.id, this.title);
+  const QuizInfo(this.id, this.title,
+      {this.passingScore = 70, this.maxAttempts = 7, this.timeLimitMinutes});
   final String id, title;
-  factory QuizInfo.fromJson(Map<String, dynamic> j) =>
-      QuizInfo(j['id'] as String, _s(j, ['title', 'name']) ?? 'Quiz');
+
+  /// Pass mark in percent.
+  final int passingScore;
+  final int maxAttempts;
+
+  /// Minutes. NOT enforced by the server; informational only.
+  final int? timeLimitMinutes;
+
+  factory QuizInfo.fromJson(Map<String, dynamic> j) => QuizInfo(
+        j['id'] as String,
+        _s(j, ['title', 'name']) ?? 'Quiz',
+        passingScore: (j['passingScore'] as num?)?.toInt() ?? 70,
+        maxAttempts: (j['maxAttempts'] as num?)?.toInt() ?? 7,
+        timeLimitMinutes: (j['timeLimit'] as num?)?.toInt(),
+      );
 }
 
+enum QuestionKind { single, multiple, trueFalse, shortAnswer }
+
 class QuizOption {
-  const QuizOption(this.id, this.text);
-  final String id, text;
+  const QuizOption(this.index, this.text);
+
+  /// The answer value the server expects (an integer, not the text).
+  final int index;
+  final String text;
 }
 
 class QuizQuestion {
-  const QuizQuestion(this.id, this.text, this.options, {this.multi = false});
+  const QuizQuestion(this.id, this.text, this.kind, this.options, {this.points = 1});
   final String id, text;
+  final QuestionKind kind;
   final List<QuizOption> options;
-  final bool multi;
+  final int points;
 
+  bool get multi => kind == QuestionKind.multiple;
+
+  /// Parses `QuizQuestionResponse`. `optionsJson` is a JSON-encoded STRING
+  /// holding `[{"index":0,"text":"..."}]`. `explanation` is deliberately
+  /// ignored: the server sends it before answering and it may give the answer
+  /// away. It is shown from the result instead.
   factory QuizQuestion.fromJson(Map<String, dynamic> j) {
-    final type = '${j['questionType'] ?? j['type'] ?? ''}'.toUpperCase();
-    final raw = (j['options'] as List?) ?? const [];
+    final kind = switch ('${j['questionType']}'.toUpperCase()) {
+      'MULTIPLE_CHOICE' => QuestionKind.multiple,
+      'TRUE_FALSE' => QuestionKind.trueFalse,
+      'SHORT_ANSWER' => QuestionKind.shortAnswer,
+      _ => QuestionKind.single,
+    };
+    dynamic decoded = j['optionsJson'];
+    if (decoded is String && decoded.trim().isNotEmpty) {
+      try {
+        decoded = jsonDecode(decoded);
+      } catch (_) {
+        decoded = null;
+      }
+    }
+    final list = decoded is List ? decoded : const [];
     final options = <QuizOption>[
-      for (var i = 0; i < raw.length; i++)
-        if (raw[i] is Map)
-          QuizOption(
-              '${(raw[i] as Map)['id'] ?? i}',
-              _s((raw[i] as Map).cast<String, dynamic>(),
-                      ['optionText', 'text', 'label']) ??
-                  '')
+      for (var i = 0; i < list.length; i++)
+        if (list[i] is Map)
+          QuizOption(((list[i] as Map)['index'] as num?)?.toInt() ?? i,
+              '${(list[i] as Map)['text'] ?? ''}')
         else
-          QuizOption('$i', '${raw[i]}'),
+          QuizOption(i, '${list[i]}'),
     ];
-    return QuizQuestion(
-      j['id'] as String,
-      _s(j, ['questionText', 'text', 'question']) ?? '',
-      options,
-      multi: type.contains('MULTI') || type.contains('MULTIPLE_ANSWER'),
-    );
+    if (kind == QuestionKind.trueFalse && options.isEmpty) {
+      options.addAll(const [QuizOption(0, 'True'), QuizOption(1, 'False')]);
+    }
+    return QuizQuestion(j['id'] as String, _s(j, ['questionText']) ?? '', kind,
+        options,
+        points: (j['points'] as num?)?.toInt() ?? 1);
   }
 }
 
+class QuestionResult {
+  const QuestionResult(this.text, this.isCorrect, this.explanation);
+  final String text;
+  final bool? isCorrect; // null = unanswered
+  final String? explanation;
+}
+
+/// `QuizAttemptDetailResponse`. `score` and `maxScore` are POINTS and there is
+/// no percentage field; `passed` is always null on the server, so the outcome
+/// is read from `status` (PASSED or FAILED).
 class QuizResult {
-  const QuizResult({this.score, this.maxScore, this.percentage, this.passed});
-  final num? score, maxScore, percentage;
-  final bool? passed;
+  const QuizResult({
+    required this.score,
+    required this.maxScore,
+    required this.status,
+    this.questions = const [],
+  });
+  final int score, maxScore;
+  final String status;
+  final List<QuestionResult> questions;
+
+  bool get passed => status.toUpperCase() == 'PASSED';
+
+  /// Same rule as the server: integer division, rounded down.
+  int get percentage => maxScore <= 0 ? 0 : (score * 100) ~/ maxScore;
 
   factory QuizResult.fromJson(Map<String, dynamic> j) => QuizResult(
-        score: j['score'] as num?,
-        maxScore: (j['maxScore'] ?? j['totalMarks'] ?? j['totalQuestions']) as num?,
-        percentage: (j['percentage'] ?? j['scorePercentage']) as num?,
-        passed: j['passed'] as bool? ?? j['isPassed'] as bool?,
+        score: (j['score'] as num?)?.toInt() ?? 0,
+        maxScore: (j['maxScore'] as num?)?.toInt() ?? 0,
+        status: (j['status'] as String?) ?? '',
+        questions: [
+          for (final q in ((j['questionResults'] as List?) ?? const []))
+            QuestionResult(
+              '${(q as Map)['questionText'] ?? ''}',
+              q['isCorrect'] as bool?,
+              q['explanation'] as String?,
+            ),
+        ],
       );
+}
 
-  String get headline {
-    if (percentage != null) return '${percentage!.round()}%';
-    if (score != null && maxScore != null) return '$score / $maxScore';
-    if (score != null) return '$score';
-    return 'Submitted';
-  }
+/// `GET /learning/continue-learning`. Naming trap in the API: `lastLessonTitle`
+/// is the title of the NEXT lesson to do, not the last one finished.
+class ContinueItem {
+  const ContinueItem({
+    required this.courseId,
+    required this.courseTitle,
+    required this.progress,
+    this.thumbnail,
+    this.nextLessonTitle,
+    this.nextLessonId,
+  });
+  final String courseId, courseTitle;
+  final double progress;
+  final String? thumbnail, nextLessonTitle, nextLessonId;
+
+  factory ContinueItem.fromJson(Map<String, dynamic> j) => ContinueItem(
+        courseId: j['courseId'] as String,
+        courseTitle: (j['courseTitle'] as String?) ?? 'Course',
+        progress: (j['progressPercentage'] as num?)?.toDouble() ?? 0,
+        thumbnail: j['courseThumbnail'] as String?,
+        nextLessonTitle: j['lastLessonTitle'] as String?,
+        nextLessonId: j['nextLessonId'] as String?,
+      );
 }

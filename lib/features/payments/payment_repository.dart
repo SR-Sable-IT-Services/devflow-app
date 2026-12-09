@@ -18,10 +18,15 @@ class CouponQuote {
   CouponQuote(Map<String, dynamic> j)
       : code = (j['code'] as String?) ?? '',
         discount = (j['discountAmount'] as num?) ?? 0,
-        original = (j['originalAmount'] as num?) ?? 0;
+        original = (j['originalAmount'] as num?) ?? 0,
+        payable = (j['finalAmount'] as num?) ?? 0,
+        free = j['free'] == true;
   final String code;
-  final num discount, original;
-  num get payable => original - discount;
+  final num discount, original, payable;
+
+  /// The code covers the whole price: use redeem-coupon, because
+  /// create-order refuses a fully covered course.
+  final bool free;
 }
 
 class PaymentRepository {

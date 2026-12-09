@@ -71,8 +71,15 @@ class Enrollment {
     required this.title,
     this.thumbnail,
     this.progress = 0,
+    this.status = 'ACTIVE',
   });
   final String id, courseId, title;
+
+  /// ACTIVE, COMPLETED, CANCELLED or EXPIRED.
+  final String status;
+
+  /// Gives access to lessons (the server allows any non-CANCELLED enrolment).
+  bool get hasAccess => status != 'CANCELLED' && status != 'EXPIRED';
   final String? thumbnail;
   final double progress;
   factory Enrollment.fromJson(Map<String, dynamic> j) => Enrollment(
@@ -81,6 +88,7 @@ class Enrollment {
         title: (j['title'] as String?) ?? '',
         thumbnail: j['thumbnail'] as String?,
         progress: _num(j['progressPercentage']).toDouble(),
+        status: (j['status'] as String?) ?? 'ACTIVE',
       );
 }
 

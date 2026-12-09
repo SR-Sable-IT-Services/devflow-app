@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:dio/dio.dart';
 
@@ -110,11 +111,25 @@ class ApiClient {
       _send(() => dio.delete(path, data: body));
 
   /// Binary download (e.g. certificate PDF). Auth and refresh still apply.
-  Future<List<int>> getBytes(String path) async {
+  ///
+  /// With [expectContentType], anything else (the server answers JSON for
+  /// errors, even on binary endpoints) is raised as an [ApiException] instead
+  /// of being returned as if it were the file.
+  Future<List<int>> getBytes(String path, {String? expectContentType}) async {
     try {
       final r = await dio.get<List<int>>(path,
           options: Options(responseType: ResponseType.bytes));
-      return r.data ?? const [];
+      final bytes = r.data ?? const <int>[];
+      final type = r.headers.value('content-type') ?? '';
+      if (expectContentType != null && !type.startsWith(expectContentType)) {
+        var message = 'Could not download the file.';
+        try {
+          final j = jsonDecode(utf8.decode(bytes));
+          if (j is Map && j['message'] is String) message = j['message'] as String;
+        } catch (_) {}
+        throw ApiException(message, statusCode: r.statusCode);
+      }
+      return bytes;
     } on DioException catch (e) {
       throw toApiException(e);
     }
@@ -141,6 +156,15 @@ class ApiClient {
   static ApiException toApiException(DioException e) {
     final code = e.response?.statusCode;
     final body = e.response?.data;
+    if (body is Map && body['errorCode'] == 'INVALID_CREDENTIALS') {
+      return ApiException('Email or password is incorrect.',
+          errorCode: 'INVALID_CREDENTIALS', statusCode: code);
+    }
+    if (body is Map && body['errorCode'] == 'AUTHENTICATION_FAILED') {
+      return ApiException(
+          'This account is locked or inactive. Please contact support.',
+          errorCode: 'AUTHENTICATION_FAILED', statusCode: code);
+    }
     if (body is Map && body['message'] is String) {
       return ApiException(body['message'] as String,
           errorCode: body['errorCode'] as String?, statusCode: code);

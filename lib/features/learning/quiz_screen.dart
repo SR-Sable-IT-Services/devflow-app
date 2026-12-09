@@ -1,29 +1,40 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/api/api_exception.dart';
 import '../../shared/widgets.dart';
+import '../courses/course_repository.dart';
 import 'learning_models.dart';
 import 'learning_repository.dart';
 
-class QuizScreen extends ConsumerStatefulWidget {
-  const QuizScreen({super.key, required this.lessonId, this.onPassedOrDone});
-  final String lessonId;
+enum _Stage { intro, answering, result }
 
-  /// Called when the learner finishes and chooses to continue.
-  final VoidCallback? onPassedOrDone;
+class QuizScreen extends ConsumerStatefulWidget {
+  const QuizScreen({
+    super.key,
+    required this.lessonId,
+    required this.courseId,
+    this.onPassed,
+  });
+  final String lessonId, courseId;
+
+  /// Called after a passing attempt when the learner taps Continue.
+  final VoidCallback? onPassed;
 
   @override
   ConsumerState<QuizScreen> createState() => _QuizState();
 }
 
 class _QuizState extends ConsumerState<QuizScreen> {
+  _Stage _stage = _Stage.intro;
   QuizInfo? _quiz;
-  String? _attemptId;
   List<QuizQuestion> _questions = const [];
-  final Map<String, Set<String>> _answers = {};
+  String? _attemptId;
+  final Map<String, Set<int>> _choices = {};
+  final Map<String, String> _text = {};
   QuizResult? _result;
   Object? _error;
-  bool _loading = true, _submitting = false;
+  bool _loading = true, _busy = false;
 
   @override
   void initState() {
@@ -31,76 +42,126 @@ class _QuizState extends ConsumerState<QuizScreen> {
     _load();
   }
 
+  /// Loads the quiz and its questions only. No attempt is created yet, so
+  /// just opening the screen never uses up one of the quiz's attempts.
   Future<void> _load() async {
     setState(() {
       _loading = true;
       _error = null;
-      _result = null;
-      _answers.clear();
     });
     try {
       final repo = ref.read(learningRepositoryProvider);
       final quizzes = await repo.quizzesForLesson(widget.lessonId);
-      if (quizzes.isEmpty) throw StateError('no quiz');
-      final quiz = quizzes.first;
-      final attempt = await repo.startAttempt(quiz.id);
-      final questions = await repo.questions(quiz.id);
+      if (quizzes.isEmpty) throw ApiException('This lesson has no quiz yet.');
+      final qs = await repo.questions(quizzes.first.id);
       if (!mounted) return;
       setState(() {
-        _quiz = quiz;
-        _attemptId = attempt;
-        _questions = questions;
+        _quiz = quizzes.first;
+        _questions = qs;
         _loading = false;
       });
     } catch (e) {
-      if (mounted) {
-        setState(() {
-          _error = e is StateError ? 'This lesson has no quiz yet.' : e;
-          _loading = false;
-        });
-      }
+      if (mounted) setState(() => (_error = e, _loading = false));
     }
   }
 
-  Future<void> _submit() async {
-    setState(() => _submitting = true);
+  Future<void> _start() async {
+    setState(() => _busy = true);
     try {
+      final enrollment =
+          await ref.read(courseRepositoryProvider).enrollment(widget.courseId);
+      if (enrollment == null) {
+        throw ApiException('Enroll in this course to take the quiz.');
+      }
+      final id = await ref
+          .read(learningRepositoryProvider)
+          .startAttempt(_quiz!.id, enrollment.id);
+      if (!mounted) return;
+      setState(() {
+        _attemptId = id;
+        _choices.clear();
+        _text.clear();
+        _stage = _Stage.answering;
+      });
+    } catch (e) {
+      // e.g. "Maximum attempts reached"
+      if (mounted) showMessage(context, errorText(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  bool _answered(QuizQuestion q) => q.kind == QuestionKind.shortAnswer
+      ? (_text[q.id] ?? '').trim().isNotEmpty
+      : (_choices[q.id] ?? {}).isNotEmpty;
+
+  Future<void> _submit() async {
+    setState(() => _busy = true);
+    try {
+      final answers = <String, Object>{};
+      for (final q in _questions) {
+        if (!_answered(q)) continue; // unanswered counts as wrong
+        answers[q.id] = switch (q.kind) {
+          QuestionKind.shortAnswer => _text[q.id]!.trim(),
+          QuestionKind.multiple => (_choices[q.id]!.toList()..sort()),
+          _ => _choices[q.id]!.first,
+        };
+      }
       final r = await ref
           .read(learningRepositoryProvider)
-          .submit(_attemptId!, _answers);
-      if (mounted) setState(() => _result = r);
+          .submit(_attemptId!, answers);
+      if (mounted) {
+        setState(() {
+          _result = r;
+          _stage = _Stage.result;
+        });
+      }
     } catch (e) {
       if (mounted) showMessage(context, errorText(e));
     } finally {
-      if (mounted) setState(() => _submitting = false);
+      if (mounted) setState(() => _busy = false);
     }
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(_quiz?.title ?? 'Quiz')),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null
-              ? (_error is String
-                  ? Center(child: Text(_error as String))
-                  : ErrorView(_error!, onRetry: _load))
-              : _result != null
-                  ? _ResultView(
-                      result: _result!,
-                      onRetry: _load,
-                      onContinue: () {
-                        Navigator.of(context).pop();
-                        widget.onPassedOrDone?.call();
-                      })
-                  : _questionsView(),
-    );
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(_quiz?.title ?? 'Quiz')),
+        body: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : _error != null
+                ? ErrorView(_error!, onRetry: _load)
+                : switch (_stage) {
+                    _Stage.intro => _intro(),
+                    _Stage.answering => _answering(),
+                    _Stage.result => _resultView(),
+                  },
+      );
+
+  Widget _intro() {
+    final q = _quiz!;
+    return ListView(padding: const EdgeInsets.all(16), children: [
+      Text('${_questions.length} questions',
+          style: Theme.of(context).textTheme.titleMedium),
+      const SizedBox(height: 8),
+      Text('Pass mark: ${q.passingScore}%'),
+      Text('Attempts allowed: ${q.maxAttempts}'),
+      if (q.timeLimitMinutes != null)
+        Text('Suggested time: ${q.timeLimitMinutes} min'),
+      if (_questions.any((x) => x.kind == QuestionKind.shortAnswer)) ...[
+        const SizedBox(height: 8),
+        const Text(
+            'Short-answer questions are not marked automatically and count '
+            'as incorrect.'),
+      ],
+      const SizedBox(height: 24),
+      FilledButton(
+          onPressed: _busy ? null : _start,
+          child: Text(_busy ? 'Starting…' : 'Start quiz')),
+    ]);
   }
 
-  Widget _questionsView() {
-    final unanswered =
-        _questions.where((q) => (_answers[q.id] ?? {}).isEmpty).length;
+  Widget _answering() {
+    final unanswered = _questions.where((q) => !_answered(q)).length;
     return ListView(padding: const EdgeInsets.all(16), children: [
       for (var i = 0; i < _questions.length; i++) ...[
         Text('${i + 1}. ${_questions[i].text}',
@@ -109,63 +170,85 @@ class _QuizState extends ConsumerState<QuizScreen> {
           const Padding(
               padding: EdgeInsets.only(top: 2),
               child: Text('Select all that apply')),
-        for (final o in _questions[i].options) _option(_questions[i], o),
+        if (_questions[i].kind == QuestionKind.shortAnswer)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: TextField(
+              decoration: const InputDecoration(labelText: 'Your answer'),
+              onChanged: (v) => setState(() => _text[_questions[i].id] = v),
+            ),
+          )
+        else
+          for (final o in _questions[i].options) _option(_questions[i], o),
         const SizedBox(height: 16),
       ],
       FilledButton(
-        onPressed: (_submitting || unanswered > 0) ? null : _submit,
-        child: Text(_submitting
+        onPressed: _busy ? null : _submit,
+        child: Text(_busy
             ? 'Submitting…'
             : unanswered > 0
-                ? '$unanswered unanswered'
+                ? 'Submit ($unanswered unanswered)'
                 : 'Submit answers'),
       ),
     ]);
   }
 
   Widget _option(QuizQuestion q, QuizOption o) {
-    final chosen = _answers[q.id]?.contains(o.id) ?? false;
-    void toggle() => setState(() {
-          final s = _answers.putIfAbsent(q.id, () => <String>{});
-          if (q.multi) {
-            chosen ? s.remove(o.id) : s.add(o.id);
-          } else {
-            s
-              ..clear()
-              ..add(o.id);
-          }
-        });
+    final chosen = _choices[q.id]?.contains(o.index) ?? false;
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: Icon(q.multi
           ? (chosen ? Icons.check_box : Icons.check_box_outline_blank)
           : (chosen ? Icons.radio_button_checked : Icons.radio_button_unchecked)),
       title: Text(o.text),
-      onTap: toggle,
+      onTap: () => setState(() {
+        final s = _choices.putIfAbsent(q.id, () => <int>{});
+        if (q.multi) {
+          chosen ? s.remove(o.index) : s.add(o.index);
+        } else {
+          s
+            ..clear()
+            ..add(o.index);
+        }
+      }),
     );
   }
-}
 
-class _ResultView extends StatelessWidget {
-  const _ResultView(
-      {required this.result, required this.onRetry, required this.onContinue});
-  final QuizResult result;
-  final VoidCallback onRetry, onContinue;
-
-  @override
-  Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(result.headline,
-                style: Theme.of(context).textTheme.displaySmall),
-            const SizedBox(height: 8),
-            if (result.passed != null)
-              Text(result.passed! ? 'Passed' : 'Not passed yet'),
-            const SizedBox(height: 24),
-            FilledButton(onPressed: onContinue, child: const Text('Continue')),
-            TextButton(onPressed: onRetry, child: const Text('Try again')),
-          ]),
+  Widget _resultView() {
+    final r = _result!;
+    return ListView(padding: const EdgeInsets.all(16), children: [
+      Center(
+        child: Text('${r.percentage}%',
+            style: Theme.of(context).textTheme.displaySmall),
+      ),
+      Center(
+        child: Text(r.passed
+            ? 'Passed (pass mark ${_quiz!.passingScore}%)'
+            : 'Not passed yet (pass mark ${_quiz!.passingScore}%)'),
+      ),
+      Center(child: Text('${r.score} of ${r.maxScore} points')),
+      const SizedBox(height: 20),
+      if (r.passed && widget.onPassed != null)
+        FilledButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+              widget.onPassed!();
+            },
+            child: const Text('Continue')),
+      OutlinedButton(
+          onPressed: () => setState(() => _stage = _Stage.intro),
+          child: const Text('Try again')),
+      const SizedBox(height: 16),
+      for (final q in r.questions)
+        Card(
+          child: ListTile(
+            leading: Icon(
+                q.isCorrect == true ? Icons.check_circle : Icons.cancel_outlined,
+                color: q.isCorrect == true ? Colors.green : Colors.redAccent),
+            title: Text(q.text),
+            subtitle: q.explanation == null ? null : Text(q.explanation!),
+          ),
         ),
-      );
+    ]);
+  }
 }
