@@ -174,4 +174,95 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get version => 'Version';
+
+  @override
+  String homeGreeting(String name) {
+    return 'Hi, $name';
+  }
+
+  @override
+  String get continueLearning => 'Continue learning';
+
+  @override
+  String get featuredCourses => 'Featured courses';
+
+  @override
+  String nextLesson(String title) {
+    return 'Next: $title';
+  }
+
+  @override
+  String get searchCourses => 'Search courses';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get noCoursesMatch => 'No courses match your search.';
+
+  @override
+  String get enrolledMessage => 'You are enrolled. Happy learning!';
+
+  @override
+  String get shareCourse => 'Share course';
+
+  @override
+  String minutesShort(int count) {
+    return '$count min';
+  }
+
+  @override
+  String get modules => 'Modules';
+
+  @override
+  String get goToCourse => 'Go to course';
+
+  @override
+  String get buyOnWebsite => 'Buy on the website';
+
+  @override
+  String get couponOptional => 'Coupon code (optional)';
+
+  @override
+  String get pleaseWait => 'Please wait…';
+
+  @override
+  String get enrolFree => 'Enrol for free';
+
+  @override
+  String buyFor(String price) {
+    return 'Buy for ₹$price';
+  }
+
+  @override
+  String get myLearning => 'My learning';
+
+  @override
+  String get signInToSeeCourses => 'Sign in to see your courses and progress.';
+
+  @override
+  String get notEnrolledYet => 'You have not enrolled in a course yet.';
+
+  @override
+  String get browseCourses => 'Browse courses';
+
+  @override
+  String get free => 'Free';
+
+  @override
+  String get freeLower => 'free';
+
+  @override
+  String ratedOutOfFive(String rating) {
+    return 'rated $rating out of 5';
+  }
+
+  @override
+  String get loading => 'Loading';
+
+  @override
+  String get errorGeneric => 'Something went wrong. Please try again.';
+
+  @override
+  String get tryAgain => 'Try again';
 }

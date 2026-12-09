@@ -44,7 +44,7 @@ class _LoginState extends ConsumerState<LoginScreen> {
       await f();
       if (mounted) context.go(safeReturnPath(widget.from));
     } catch (e) {
-      if (mounted) showMessage(context, errorText(e));
+      if (mounted) showMessage(context, errorText(e, context));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -152,7 +152,7 @@ class _RegisterState extends ConsumerState<RegisterScreen> {
           );
       if (mounted) context.go(safeReturnPath(widget.from));
     } catch (e) {
-      if (mounted) showMessage(context, errorText(e));
+      if (mounted) showMessage(context, errorText(e, context));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -233,7 +233,7 @@ class _ForgotState extends ConsumerState<ForgotPasswordScreen> {
       await ref.read(authRepositoryProvider).forgotPassword(_email0.text);
       if (mounted) setState(() => _sent = true);
     } catch (e) {
-      if (mounted) showMessage(context, errorText(e));
+      if (mounted) showMessage(context, errorText(e, context));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

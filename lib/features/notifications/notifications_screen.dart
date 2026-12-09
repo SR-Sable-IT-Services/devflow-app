@@ -53,7 +53,9 @@ class NotificationsScreen extends ConsumerWidget {
                 try {
                   await ref.read(notificationRepositoryProvider).markAllRead();
                 } catch (e) {
-                  if (context.mounted) showMessage(context, errorText(e));
+                  if (context.mounted) {
+                    showMessage(context, errorText(e, context));
+                  }
                 }
                 ref.invalidate(notificationsProvider);
                 ref.invalidate(unreadCountProvider);

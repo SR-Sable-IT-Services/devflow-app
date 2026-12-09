@@ -411,6 +411,168 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Version'**
   String get version;
+
+  /// No description provided for @homeGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi, {name}'**
+  String homeGreeting(String name);
+
+  /// No description provided for @continueLearning.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue learning'**
+  String get continueLearning;
+
+  /// No description provided for @featuredCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured courses'**
+  String get featuredCourses;
+
+  /// No description provided for @nextLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {title}'**
+  String nextLesson(String title);
+
+  /// No description provided for @searchCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Search courses'**
+  String get searchCourses;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearch;
+
+  /// No description provided for @noCoursesMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No courses match your search.'**
+  String get noCoursesMatch;
+
+  /// No description provided for @enrolledMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You are enrolled. Happy learning!'**
+  String get enrolledMessage;
+
+  /// No description provided for @shareCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Share course'**
+  String get shareCourse;
+
+  /// No description provided for @minutesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String minutesShort(int count);
+
+  /// No description provided for @modules.
+  ///
+  /// In en, this message translates to:
+  /// **'Modules'**
+  String get modules;
+
+  /// No description provided for @goToCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to course'**
+  String get goToCourse;
+
+  /// No description provided for @buyOnWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy on the website'**
+  String get buyOnWebsite;
+
+  /// No description provided for @couponOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Coupon code (optional)'**
+  String get couponOptional;
+
+  /// No description provided for @pleaseWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait…'**
+  String get pleaseWait;
+
+  /// No description provided for @enrolFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Enrol for free'**
+  String get enrolFree;
+
+  /// No description provided for @buyFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy for ₹{price}'**
+  String buyFor(String price);
+
+  /// No description provided for @myLearning.
+  ///
+  /// In en, this message translates to:
+  /// **'My learning'**
+  String get myLearning;
+
+  /// No description provided for @signInToSeeCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to see your courses and progress.'**
+  String get signInToSeeCourses;
+
+  /// No description provided for @notEnrolledYet.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not enrolled in a course yet.'**
+  String get notEnrolledYet;
+
+  /// No description provided for @browseCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse courses'**
+  String get browseCourses;
+
+  /// No description provided for @free.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get free;
+
+  /// No description provided for @freeLower.
+  ///
+  /// In en, this message translates to:
+  /// **'free'**
+  String get freeLower;
+
+  /// No description provided for @ratedOutOfFive.
+  ///
+  /// In en, this message translates to:
+  /// **'rated {rating} out of 5'**
+  String ratedOutOfFive(String rating);
+
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get loading;
+
+  /// No description provided for @errorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get errorGeneric;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

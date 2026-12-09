@@ -1,4 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../l10n/l10n.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,7 +32,9 @@ class HomeScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          user == null ? 'Dev Flow Academy' : 'Hi, ${user.firstName}',
+          user == null
+              ? context.l10n.appName
+              : context.l10n.homeGreeting(user.firstName),
         ),
       ),
       body: RefreshIndicator(
@@ -43,7 +48,7 @@ class HomeScreen extends ConsumerWidget {
           children: [
             if (cont?.value?.isNotEmpty ?? false) ...[
               Text(
-                'Continue learning',
+                context.l10n.continueLearning,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 8),
@@ -51,7 +56,7 @@ class HomeScreen extends ConsumerWidget {
               const SizedBox(height: 16),
             ],
             Text(
-              'Featured courses',
+              context.l10n.featuredCourses,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
@@ -90,7 +95,8 @@ class _ContinueTile extends StatelessWidget {
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (c.nextLessonTitle != null) Text('Next: ${c.nextLessonTitle}'),
+          if (c.nextLessonTitle != null)
+            Text(context.l10n.nextLesson(c.nextLessonTitle!)),
           const SizedBox(height: 6),
           LinearProgressIndicator(value: (c.progress / 100).clamp(0, 1)),
         ],
@@ -138,7 +144,7 @@ class _ExploreState extends ConsumerState<ExploreScreen> {
     final courses = ref.watch(provider);
     final cats = ref.watch(categoriesProvider).value ?? const <String>[];
     return Scaffold(
-      appBar: AppBar(title: const Text('Explore')),
+      appBar: AppBar(title: Text(context.l10n.navExplore)),
       body: Column(
         children: [
           Padding(
@@ -147,12 +153,12 @@ class _ExploreState extends ConsumerState<ExploreScreen> {
               controller: _ctrl,
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                labelText: 'Search courses',
+                labelText: context.l10n.searchCourses,
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _ctrl.text.isEmpty
                     ? null
                     : IconButton(
-                        tooltip: 'Clear search',
+                        tooltip: context.l10n.clearSearch,
                         icon: const Icon(Icons.close),
                         onPressed: () {
                           _ctrl.clear();
@@ -210,8 +216,8 @@ class _ExploreState extends ConsumerState<ExploreScreen> {
                 ),
                 empty: EmptyState(
                   icon: Icons.search_off,
-                  message: 'No courses match your search.',
-                  actionLabel: 'Clear search',
+                  message: context.l10n.noCoursesMatch,
+                  actionLabel: context.l10n.clearSearch,
                   onAction: () {
                     _ctrl.clear();
                     _set(const CourseQuery());
@@ -268,9 +274,9 @@ class _DetailState extends ConsumerState<CourseDetailScreen> {
       ref.invalidate(enrollmentProvider(c.id));
       ref.invalidate(myEnrollmentsProvider);
       ref.invalidate(continueLearningProvider);
-      if (mounted) showMessage(context, 'You are enrolled. Happy learning!');
+      if (mounted) showMessage(context, context.l10n.enrolledMessage);
     } catch (e) {
-      if (mounted) showMessage(context, errorText(e));
+      if (mounted) showMessage(context, errorText(e, context));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -286,7 +292,7 @@ class _DetailState extends ConsumerState<CourseDetailScreen> {
         actions: [
           if (course.value case final c?)
             IconButton(
-              tooltip: 'Share course',
+              tooltip: context.l10n.shareCourse,
               icon: const Icon(Icons.share_outlined),
               onPressed: () => ref.read(shareTextProvider)(
                 '${c.title}\n${c.shareUrl}',
@@ -329,14 +335,17 @@ class _DetailState extends ConsumerState<CourseDetailScreen> {
                   if (c.instructorName != null) c.instructorName!,
                   if (c.difficultyLevel != null) c.difficultyLevel!,
                   if (c.estimatedDurationMinutes != null)
-                    '${c.estimatedDurationMinutes} min',
+                    context.l10n.minutesShort(c.estimatedDurationMinutes!),
                 ].join(' · '),
               ),
               const SizedBox(height: 12),
               if (c.shortDescription ?? c.description case final d?) Text(d),
               const SizedBox(height: 16),
               if (modules.isNotEmpty) ...[
-                Text('Modules', style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  context.l10n.modules,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
                 for (var i = 0; i < modules.length; i++)
                   ListTile(
                     dense: true,
@@ -348,7 +357,7 @@ class _DetailState extends ConsumerState<CourseDetailScreen> {
               if (enrolled)
                 FilledButton(
                   onPressed: () => context.push('/course/${c.id}/learn'),
-                  child: const Text('Go to course'),
+                  child: Text(context.l10n.goToCourse),
                 )
               else if (!c.free && !inAppPay)
                 // Switched off remotely (store-policy risk): no payment UI in
@@ -356,14 +365,14 @@ class _DetailState extends ConsumerState<CourseDetailScreen> {
                 OutlinedButton.icon(
                   onPressed: () => openExternal(c.shareUrl),
                   icon: const Icon(Icons.open_in_browser),
-                  label: const Text('Buy on the website'),
+                  label: Text(context.l10n.buyOnWebsite),
                 )
               else ...[
                 if (!c.free)
                   TextField(
                     controller: _coupon,
-                    decoration: const InputDecoration(
-                      labelText: 'Coupon code (optional)',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.couponOptional,
                     ),
                   ),
                 const SizedBox(height: 12),
@@ -371,10 +380,10 @@ class _DetailState extends ConsumerState<CourseDetailScreen> {
                   onPressed: _busy ? null : () => _act(c),
                   child: Text(
                     _busy
-                        ? 'Please wait…'
+                        ? context.l10n.pleaseWait
                         : c.free
-                        ? 'Enrol for free'
-                        : 'Buy for ₹${c.effectivePrice}',
+                        ? context.l10n.enrolFree
+                        : context.l10n.buyFor('${c.effectivePrice}'),
                   ),
                 ),
               ],
@@ -393,16 +402,16 @@ class MyLearningScreen extends ConsumerWidget {
     final user = ref.watch(authProvider).value;
     if (user == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('My learning')),
+        appBar: AppBar(title: Text(context.l10n.myLearning)),
         body: SignInPrompt(
-          message: 'Sign in to see your courses and progress.',
+          message: context.l10n.signInToSeeCourses,
           onSignIn: () => goToLogin(context),
         ),
       );
     }
     final list = ref.watch(myEnrollmentsProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('My learning')),
+      appBar: AppBar(title: Text(context.l10n.myLearning)),
       body: list.when(
         loading: () => const SkeletonList(height: 72),
         error: (e, _) =>
@@ -417,8 +426,8 @@ class MyLearningScreen extends ConsumerWidget {
           itemBuilder: (_, e) => _EnrollmentTile(e),
           empty: EmptyState(
             icon: Icons.school_outlined,
-            message: 'You have not enrolled in a course yet.',
-            actionLabel: 'Browse courses',
+            message: context.l10n.notEnrolledYet,
+            actionLabel: context.l10n.browseCourses,
             onAction: () => context.go('/explore'),
           ),
         ),

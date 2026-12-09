@@ -101,7 +101,7 @@ class _LessonState extends ConsumerState<LessonScreen> {
           .requestSummary(widget.lessonId);
       if (mounted) setState(() => _requestedSummary = r);
     } catch (e) {
-      if (mounted) showMessage(context, errorText(e));
+      if (mounted) showMessage(context, errorText(e, context));
     } finally {
       if (mounted) setState(() => _summaryBusy = false);
     }
@@ -143,7 +143,7 @@ class _LessonState extends ConsumerState<LessonScreen> {
         }
       }
     } catch (e) {
-      if (mounted) showMessage(context, errorText(e));
+      if (mounted) showMessage(context, errorText(e, context));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

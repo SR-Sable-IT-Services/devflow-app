@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import '../../shared/widgets.dart';
 import 'course_models.dart';
 
@@ -11,12 +12,13 @@ class CourseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final l = context.l10n;
     final label = [
       course.title,
       if (course.difficultyLevel != null) course.difficultyLevel!,
       if (course.averageRating != null)
-        'rated ${course.averageRating!.toStringAsFixed(1)} out of 5',
-      course.free ? 'free' : '₹${course.effectivePrice}',
+        l.ratedOutOfFive(course.averageRating!.toStringAsFixed(1)),
+      course.free ? l.freeLower : '₹${course.effectivePrice}',
     ].join(', ');
     return Semantics(
       button: true,

@@ -96,7 +96,7 @@ class _EditProfileState extends ConsumerState<EditProfileScreen> {
         context.pop();
       }
     } catch (e) {
-      if (mounted) showMessage(context, errorText(e));
+      if (mounted) showMessage(context, errorText(e, context));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -113,7 +113,7 @@ class _EditProfileState extends ConsumerState<EditProfileScreen> {
       ref.read(authProvider.notifier).setUser(u);
       if (mounted) showMessage(context, 'Photo updated');
     } catch (e) {
-      if (mounted) showMessage(context, errorText(e));
+      if (mounted) showMessage(context, errorText(e, context));
     } finally {
       if (mounted) setState(() => _photoBusy = false);
     }
@@ -227,7 +227,7 @@ class _ChangePasswordState extends ConsumerState<ChangePasswordScreen> {
       }
     } catch (e) {
       // e.g. "Current password is incorrect"
-      if (mounted) showMessage(context, errorText(e));
+      if (mounted) showMessage(context, errorText(e, context));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -333,7 +333,7 @@ class _ResetPasswordState extends ConsumerState<ResetPasswordScreen> {
       }
     } catch (e) {
       // "Reset token has expired. Please request a new password reset."
-      if (mounted) showMessage(context, errorText(e));
+      if (mounted) showMessage(context, errorText(e, context));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

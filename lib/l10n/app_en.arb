@@ -74,5 +74,67 @@
   },
   "privacyPolicy": "Privacy policy",
   "openSourceLicences": "Open source licences",
-  "version": "Version"
+  "version": "Version",
+  "homeGreeting": "Hi, {name}",
+  "@homeGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueLearning": "Continue learning",
+  "featuredCourses": "Featured courses",
+  "nextLesson": "Next: {title}",
+  "@nextLesson": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "searchCourses": "Search courses",
+  "clearSearch": "Clear search",
+  "noCoursesMatch": "No courses match your search.",
+  "enrolledMessage": "You are enrolled. Happy learning!",
+  "shareCourse": "Share course",
+  "minutesShort": "{count} min",
+  "@minutesShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "modules": "Modules",
+  "goToCourse": "Go to course",
+  "buyOnWebsite": "Buy on the website",
+  "couponOptional": "Coupon code (optional)",
+  "pleaseWait": "Please wait…",
+  "enrolFree": "Enrol for free",
+  "buyFor": "Buy for ₹{price}",
+  "@buyFor": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "myLearning": "My learning",
+  "signInToSeeCourses": "Sign in to see your courses and progress.",
+  "notEnrolledYet": "You have not enrolled in a course yet.",
+  "browseCourses": "Browse courses",
+  "free": "Free",
+  "freeLower": "free",
+  "ratedOutOfFive": "rated {rating} out of 5",
+  "@ratedOutOfFive": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "loading": "Loading",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "tryAgain": "Try again"
 }

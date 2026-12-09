@@ -175,4 +175,97 @@ class AppL10nHi extends AppL10n {
 
   @override
   String get version => 'संस्करण';
+
+  @override
+  String homeGreeting(String name) {
+    return 'नमस्ते, $name';
+  }
+
+  @override
+  String get continueLearning => 'सीखना जारी रखें';
+
+  @override
+  String get featuredCourses => 'चुने हुए कोर्स';
+
+  @override
+  String nextLesson(String title) {
+    return 'अगला: $title';
+  }
+
+  @override
+  String get searchCourses => 'कोर्स खोजें';
+
+  @override
+  String get clearSearch => 'खोज साफ़ करें';
+
+  @override
+  String get noCoursesMatch => 'आपकी खोज से कोई कोर्स नहीं मिला।';
+
+  @override
+  String get enrolledMessage => 'आपका नामांकन हो गया। सीखने की शुभकामनाएँ!';
+
+  @override
+  String get shareCourse => 'कोर्स साझा करें';
+
+  @override
+  String minutesShort(int count) {
+    return '$count मिनट';
+  }
+
+  @override
+  String get modules => 'मॉड्यूल';
+
+  @override
+  String get goToCourse => 'कोर्स पर जाएँ';
+
+  @override
+  String get buyOnWebsite => 'वेबसाइट पर खरीदें';
+
+  @override
+  String get couponOptional => 'कूपन कोड (वैकल्पिक)';
+
+  @override
+  String get pleaseWait => 'कृपया प्रतीक्षा करें…';
+
+  @override
+  String get enrolFree => 'मुफ़्त में नामांकन करें';
+
+  @override
+  String buyFor(String price) {
+    return '₹$price में खरीदें';
+  }
+
+  @override
+  String get myLearning => 'मेरी पढ़ाई';
+
+  @override
+  String get signInToSeeCourses =>
+      'अपने कोर्स और प्रगति देखने के लिए साइन इन करें।';
+
+  @override
+  String get notEnrolledYet =>
+      'आपने अभी तक किसी कोर्स में नामांकन नहीं किया है।';
+
+  @override
+  String get browseCourses => 'कोर्स देखें';
+
+  @override
+  String get free => 'मुफ़्त';
+
+  @override
+  String get freeLower => 'मुफ़्त';
+
+  @override
+  String ratedOutOfFive(String rating) {
+    return '5 में से $rating रेटिंग';
+  }
+
+  @override
+  String get loading => 'लोड हो रहा है';
+
+  @override
+  String get errorGeneric => 'कुछ गड़बड़ हो गई। कृपया फिर कोशिश करें।';
+
+  @override
+  String get tryAgain => 'फिर कोशिश करें';
 }

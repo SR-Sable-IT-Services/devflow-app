@@ -87,7 +87,7 @@ class _QuizState extends ConsumerState<QuizScreen> {
       });
     } catch (e) {
       // e.g. "Maximum attempts reached"
-      if (mounted) showMessage(context, errorText(e));
+      if (mounted) showMessage(context, errorText(e, context));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -119,7 +119,7 @@ class _QuizState extends ConsumerState<QuizScreen> {
         });
       }
     } catch (e) {
-      if (mounted) showMessage(context, errorText(e));
+      if (mounted) showMessage(context, errorText(e, context));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

@@ -104,7 +104,7 @@ class _CertsState extends ConsumerState<CertificatesScreen> {
         ),
       );
     } catch (e) {
-      if (mounted) showMessage(context, errorText(e));
+      if (mounted) showMessage(context, errorText(e, context));
     } finally {
       if (mounted) setState(() => _busy = null);
     }

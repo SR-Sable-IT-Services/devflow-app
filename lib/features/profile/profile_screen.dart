@@ -68,7 +68,7 @@ class ProfileScreen extends ConsumerWidget {
             : e.message,
       );
     } catch (e) {
-      if (context.mounted) showMessage(context, errorText(e));
+      if (context.mounted) showMessage(context, errorText(e, context));
     }
   }
 

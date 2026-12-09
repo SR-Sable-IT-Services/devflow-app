@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n.dart';
 import '../core/api/api_exception.dart';
 
 /// Grey placeholder rows that pulse. Used instead of a spinner for lists
@@ -34,7 +35,7 @@ class _SkeletonState extends State<SkeletonList>
     final base = Theme.of(context).colorScheme.onSurface
         .withValues(alpha: 0.08);
     return Semantics(
-      label: 'Loading',
+      label: context.l10n.loading,
       liveRegion: true,
       child: ExcludeSemantics(
         child: ListView.separated(
@@ -122,14 +123,14 @@ class ErrorState extends StatelessWidget {
               Text(
                 error is ApiException
                     ? (error as ApiException).message
-                    : 'Something went wrong. Please try again.',
+                    : context.l10n.errorGeneric,
                 textAlign: TextAlign.center,
               ),
               if (onRetry != null) ...[
                 const SizedBox(height: 16),
                 OutlinedButton(
                   onPressed: onRetry,
-                  child: const Text('Try again'),
+                  child: Text(context.l10n.tryAgain),
                 ),
               ],
             ],
