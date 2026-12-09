@@ -256,6 +256,9 @@ Offline lessons for enrolled courses with sync of completions, image resizing/CD
 layouts, localisation (English first, then Hindi if wanted), performance budget (cold start
 under 2.5 s mid-range Android), accessibility audit, app size.
 
+_Tablet: side rail from 840 px wide, content capped at 1100 px (single-column lists; a card grid
+is still open). Run on a real tablet before release._
+
 _Accessibility pass done (automated): tap targets, labels and WCAG contrast are tested on the new
 screens in light and dark (`test/a11y_test.dart`). Still manual: TalkBack and VoiceOver on a device._
 

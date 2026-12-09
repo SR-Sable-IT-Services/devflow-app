@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/app_state.dart';
 import 'core/config.dart';
 import 'core/theme.dart';
+import 'shared/layout.dart';
 import 'shared/nav.dart';
 import 'shared/validators.dart';
 import 'features/certificates/certificates.dart';
@@ -161,7 +162,7 @@ class DevFlowApp extends ConsumerWidget {
     // build for the real thing.
     builder: (context, child) {
       if (child == null) return const SizedBox.shrink();
-      final gated = AppGate(child: child);
+      final gated = AppGate(child: ReadableWidth(child: child));
       return AppConfig.isProd
           ? gated
           : Banner(
@@ -249,37 +250,50 @@ class _AppShellState extends ConsumerState<AppShell>
     });
     final unread = ref.watch(unreadCountProvider).value ?? 0;
     final shell = widget.shell;
+    final bell = Badge(
+      isLabelVisible: unread > 0,
+      label: Text(unread > 99 ? '99+' : '$unread'),
+      child: const Icon(Icons.notifications_none),
+    );
+    void select(int i) =>
+        shell.goBranch(i, initialLocation: i == shell.currentIndex);
+    final items = <(Widget, String)>[
+      (const Icon(Icons.home_outlined), 'Home'),
+      (const Icon(Icons.search), 'Explore'),
+      (const Icon(Icons.school_outlined), 'Learning'),
+      (bell, 'Alerts'),
+      (const Icon(Icons.person_outline), 'Profile'),
+    ];
+    // Tablets and landscape: a side rail instead of a bottom bar.
+    if (MediaQuery.sizeOf(context).width >= wideLayoutWidth) {
+      return Scaffold(
+        body: Row(
+          children: [
+            SafeArea(
+              child: NavigationRail(
+                selectedIndex: shell.currentIndex,
+                onDestinationSelected: select,
+                labelType: NavigationRailLabelType.all,
+                destinations: [
+                  for (final (icon, label) in items)
+                    NavigationRailDestination(icon: icon, label: Text(label)),
+                ],
+              ),
+            ),
+            const VerticalDivider(width: 1),
+            Expanded(child: shell),
+          ],
+        ),
+      );
+    }
     return Scaffold(
       body: shell,
       bottomNavigationBar: NavigationBar(
         selectedIndex: shell.currentIndex,
-        onDestinationSelected: (i) =>
-            shell.goBranch(i, initialLocation: i == shell.currentIndex),
+        onDestinationSelected: select,
         destinations: [
-          const NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            label: 'Home',
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.search),
-            label: 'Explore',
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.school_outlined),
-            label: 'Learning',
-          ),
-          NavigationDestination(
-            icon: Badge(
-              isLabelVisible: unread > 0,
-              label: Text(unread > 99 ? '99+' : '$unread'),
-              child: const Icon(Icons.notifications_none),
-            ),
-            label: 'Alerts',
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            label: 'Profile',
-          ),
+          for (final (icon, label) in items)
+            NavigationDestination(icon: icon, label: label),
         ],
       ),
     );
