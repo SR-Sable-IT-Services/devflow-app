@@ -15,7 +15,7 @@ abstract class TokenStore {
 /// Keychain / Keystore backed. Tokens never go to plain preferences.
 class SecureTokenStore implements TokenStore {
   SecureTokenStore([FlutterSecureStorage? s])
-      : _s = s ?? const FlutterSecureStorage();
+    : _s = s ?? const FlutterSecureStorage();
   final FlutterSecureStorage _s;
 
   @override

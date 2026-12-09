@@ -15,8 +15,10 @@ class AuthRepository {
   final TokenStore _tokens;
 
   Future<AuthUser> login(String email, String password) async {
-    final d = await _api.post('/auth/login',
-        body: {'email': email.trim(), 'password': password});
+    final d = await _api.post(
+      '/auth/login',
+      body: {'email': email.trim(), 'password': password},
+    );
     return _saveSession(d as Map<String, dynamic>);
   }
 
@@ -27,21 +29,25 @@ class AuthRepository {
     required String email,
     required String password,
   }) async {
-    await _api.post('/auth/register', body: {
-      'firstName': firstName.trim(),
-      'lastName': lastName.trim(),
-      'email': email.trim(),
-      'password': password,
-    });
+    await _api.post(
+      '/auth/register',
+      body: {
+        'firstName': firstName.trim(),
+        'lastName': lastName.trim(),
+        'email': email.trim(),
+        'password': password,
+      },
+    );
     return login(email, password);
   }
 
   Future<void> forgotPassword(String email) =>
       _api.post('/auth/forgot-password', body: {'email': email.trim()});
 
-  Future<void> resetPassword(String token, String newPassword) => _api
-      .post('/auth/reset-password',
-          body: {'token': token, 'newPassword': newPassword});
+  Future<void> resetPassword(String token, String newPassword) => _api.post(
+    '/auth/reset-password',
+    body: {'token': token, 'newPassword': newPassword},
+  );
 
   /// Needs backend B5 (`POST /auth/oauth/google`).
   Future<AuthUser> signInWithGoogle() async {
@@ -57,17 +63,19 @@ class AuthRepository {
   /// Needs backend B5 (`POST /auth/oauth/apple`). Apple requires this on iOS
   /// whenever another social sign-in is offered.
   Future<AuthUser> signInWithApple() async {
-    final c = await SignInWithApple.getAppleIDCredential(scopes: [
-      AppleIDAuthorizationScopes.email,
-      AppleIDAuthorizationScopes.fullName,
-    ]);
+    final c = await SignInWithApple.getAppleIDCredential(
+      scopes: [
+        AppleIDAuthorizationScopes.email,
+        AppleIDAuthorizationScopes.fullName,
+      ],
+    );
     final token = c.identityToken;
     if (token == null) throw ApiException('Apple sign-in failed.');
     final name = '${c.givenName ?? ''} ${c.familyName ?? ''}'.trim();
-    final d = await _api.post('/auth/oauth/apple', body: {
-      'identityToken': token,
-      if (name.isNotEmpty) 'fullName': name,
-    });
+    final d = await _api.post(
+      '/auth/oauth/apple',
+      body: {'identityToken': token, if (name.isNotEmpty) 'fullName': name},
+    );
     return _saveSession(d as Map<String, dynamic>);
   }
 
@@ -90,8 +98,10 @@ class AuthRepository {
   /// Needs backend B1 (`DELETE /users/me`). Not available yet on the server;
   /// the call surfaces the server's error until it ships.
   Future<void> deleteAccount({String? password}) async {
-    await _api.delete('/users/me',
-        body: {if (password != null && password.isNotEmpty) 'password': password});
+    await _api.delete(
+      '/users/me',
+      body: {if (password != null && password.isNotEmpty) 'password': password},
+    );
     await _tokens.clear();
   }
 
@@ -108,8 +118,9 @@ class AuthRepository {
   }
 
   Future<AuthUser> _saveSession(Map<String, dynamic> d) async {
-    await _tokens.write(Tokens(
-        d['accessToken'] as String, d['refreshToken'] as String));
+    await _tokens.write(
+      Tokens(d['accessToken'] as String, d['refreshToken'] as String),
+    );
     return AuthUser.fromJson(d);
   }
 }

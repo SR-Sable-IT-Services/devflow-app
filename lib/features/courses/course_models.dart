@@ -38,30 +38,30 @@ class Course {
   String get key => slug.isNotEmpty ? slug : id;
 
   factory Course.fromJson(Map<String, dynamic> j) => Course(
-        id: j['id'] as String,
-        title: (j['title'] as String?) ?? '',
-        slug: (j['slug'] as String?) ?? '',
-        shortDescription: j['shortDescription'] as String?,
-        description: j['description'] as String?,
-        thumbnailUrl: j['thumbnailUrl'] as String?,
-        difficultyLevel: j['difficultyLevel'] as String?,
-        category: j['category'] as String?,
-        instructorName: j['instructorName'] as String?,
-        isFree: j['isFree'] == true || j['free'] == true,
-        price: _num(j['price']),
-        offerPrice: _num(j['offerPrice']),
-        estimatedDurationMinutes: (j['estimatedDurationMinutes'] as num?)?.toInt(),
-        averageRating: (j['averageRating'] as num?)?.toDouble(),
-        reviewCount: (j['reviewCount'] as num?)?.toInt() ?? 0,
-        enrolledCount: (j['enrolledCount'] as num?)?.toInt() ?? 0,
-      );
+    id: j['id'] as String,
+    title: (j['title'] as String?) ?? '',
+    slug: (j['slug'] as String?) ?? '',
+    shortDescription: j['shortDescription'] as String?,
+    description: j['description'] as String?,
+    thumbnailUrl: j['thumbnailUrl'] as String?,
+    difficultyLevel: j['difficultyLevel'] as String?,
+    category: j['category'] as String?,
+    instructorName: j['instructorName'] as String?,
+    isFree: j['isFree'] == true || j['free'] == true,
+    price: _num(j['price']),
+    offerPrice: _num(j['offerPrice']),
+    estimatedDurationMinutes: (j['estimatedDurationMinutes'] as num?)?.toInt(),
+    averageRating: (j['averageRating'] as num?)?.toDouble(),
+    reviewCount: (j['reviewCount'] as num?)?.toInt() ?? 0,
+    enrolledCount: (j['enrolledCount'] as num?)?.toInt() ?? 0,
+  );
 }
 
 class CourseModule {
   const CourseModule({required this.id, required this.title});
   final String id, title;
-  factory CourseModule.fromJson(Map<String, dynamic> j) => CourseModule(
-      id: j['id'] as String, title: (j['title'] as String?) ?? '');
+  factory CourseModule.fromJson(Map<String, dynamic> j) =>
+      CourseModule(id: j['id'] as String, title: (j['title'] as String?) ?? '');
 }
 
 class Enrollment {
@@ -83,13 +83,13 @@ class Enrollment {
   final String? thumbnail;
   final double progress;
   factory Enrollment.fromJson(Map<String, dynamic> j) => Enrollment(
-        id: j['id'] as String,
-        courseId: j['courseId'] as String,
-        title: (j['title'] as String?) ?? '',
-        thumbnail: j['thumbnail'] as String?,
-        progress: _num(j['progressPercentage']).toDouble(),
-        status: (j['status'] as String?) ?? 'ACTIVE',
-      );
+    id: j['id'] as String,
+    courseId: j['courseId'] as String,
+    title: (j['title'] as String?) ?? '',
+    thumbnail: j['thumbnail'] as String?,
+    progress: _num(j['progressPercentage']).toDouble(),
+    status: (j['status'] as String?) ?? 'ACTIVE',
+  );
 }
 
 class CourseQuery {

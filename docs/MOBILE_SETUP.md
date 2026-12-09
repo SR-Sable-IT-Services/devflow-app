@@ -53,9 +53,16 @@ Display name: Dev Flow Academy. Backend: production, override with
 6. **Razorpay.** Nothing to configure in the app: the key id comes from the
    server with each order. Test with the server's test keys, not production.
 
-## Build commands
+## Build and run
+Pick the environment with a define file. `dev` points at a backend on your own machine
+(Android emulator reaches it at `10.0.2.2:8080`) so payments use test keys; `prod` is the live site.
+
 ```bash
-flutter run --dart-define=GOOGLE_SERVER_CLIENT_ID=<web-client-id>
-flutter build appbundle --release --dart-define=GOOGLE_SERVER_CLIENT_ID=<web-client-id>
-flutter build ipa --release --dart-define=GOOGLE_SERVER_CLIENT_ID=<web-client-id>
+flutter run --dart-define-from-file=env/dev.json  --dart-define=GOOGLE_SERVER_CLIENT_ID=<web-client-id>
+flutter run --dart-define-from-file=env/prod.json --dart-define=GOOGLE_SERVER_CLIENT_ID=<web-client-id>
+flutter build appbundle --release --dart-define-from-file=env/prod.json --dart-define=GOOGLE_SERVER_CLIENT_ID=<web-client-id>
+flutter build ipa --release --dart-define-from-file=env/prod.json --dart-define=GOOGLE_SERVER_CLIENT_ID=<web-client-id>
 ```
+
+Production has real accounts and real money. Use a dedicated test account there and never run
+payment tests against it.

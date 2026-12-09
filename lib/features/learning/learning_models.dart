@@ -27,12 +27,12 @@ class LessonItem {
   bool get isQuiz => type.toUpperCase() == 'QUIZ';
 
   factory LessonItem.fromJson(Map<String, dynamic> j) => LessonItem(
-        id: j['id'] as String,
-        title: _s(j, ['title', 'name']) ?? 'Lesson',
-        type: (_s(j, ['type', 'lessonType']) ?? 'TEXT').toUpperCase(),
-        durationSeconds: (j['duration'] as num?)?.toInt(),
-        isFreePreview: j['isFreePreview'] == true || j['freePreview'] == true,
-      );
+    id: j['id'] as String,
+    title: _s(j, ['title', 'name']) ?? 'Lesson',
+    type: (_s(j, ['type', 'lessonType']) ?? 'TEXT').toUpperCase(),
+    durationSeconds: (j['duration'] as num?)?.toInt(),
+    isFreePreview: j['isFreePreview'] == true || j['freePreview'] == true,
+  );
 }
 
 class OutlineModule {
@@ -105,12 +105,16 @@ class ContentBlock {
     var media = j['mediaUrl'] as String?;
     if (t == BlockType.video && (media == null || media.isEmpty)) {
       // "usually a YouTube address in mediaUrl or contentBody"
-      media = (body != null && body.trim().startsWith('http')) ? body.trim() : null;
+      media = (body != null && body.trim().startsWith('http'))
+          ? body.trim()
+          : null;
     }
-    return ContentBlock(t,
-        body: body,
-        mediaUrl: media,
-        language: j['codeLanguage'] as String?);
+    return ContentBlock(
+      t,
+      body: body,
+      mediaUrl: media,
+      language: j['codeLanguage'] as String?,
+    );
   }
 }
 
@@ -136,11 +140,15 @@ class LessonDetail {
   bool get canRequestSummary => summary == null && !isQuiz && type != 'CODE';
 
   factory LessonDetail.fromJson(Map<String, dynamic> j) {
-    final raw = ((j['contentBlocks'] as List?) ?? const [])
-        .cast<Map<String, dynamic>>()
-        .toList()
-      ..sort((a, b) => ((a['sortOrder'] as num?) ?? 0)
-          .compareTo((b['sortOrder'] as num?) ?? 0));
+    final raw =
+        ((j['contentBlocks'] as List?) ?? const [])
+            .cast<Map<String, dynamic>>()
+            .toList()
+          ..sort(
+            (a, b) => ((a['sortOrder'] as num?) ?? 0).compareTo(
+              (b['sortOrder'] as num?) ?? 0,
+            ),
+          );
     final type = (_s(j, ['type', 'lessonType']) ?? 'TEXT').toUpperCase();
     final blocks = raw.map(ContentBlock.fromJson).toList();
 
@@ -171,15 +179,22 @@ class SummaryResult {
   const SummaryResult(this.summary, this.status);
   final String summary, status;
   bool get isDraft => status.toUpperCase() == 'AI_DRAFT';
-  factory SummaryResult.fromJson(Map<String, dynamic> j) =>
-      SummaryResult((j['summary'] as String?) ?? '', (j['status'] as String?) ?? 'AI_DRAFT');
+  factory SummaryResult.fromJson(Map<String, dynamic> j) => SummaryResult(
+    (j['summary'] as String?) ?? '',
+    (j['status'] as String?) ?? 'AI_DRAFT',
+  );
 }
 
 // ---------------- quizzes ----------------
 
 class QuizInfo {
-  const QuizInfo(this.id, this.title,
-      {this.passingScore = 70, this.maxAttempts = 7, this.timeLimitMinutes});
+  const QuizInfo(
+    this.id,
+    this.title, {
+    this.passingScore = 70,
+    this.maxAttempts = 7,
+    this.timeLimitMinutes,
+  });
   final String id, title;
 
   /// Pass mark in percent.
@@ -190,12 +205,12 @@ class QuizInfo {
   final int? timeLimitMinutes;
 
   factory QuizInfo.fromJson(Map<String, dynamic> j) => QuizInfo(
-        j['id'] as String,
-        _s(j, ['title', 'name']) ?? 'Quiz',
-        passingScore: (j['passingScore'] as num?)?.toInt() ?? 70,
-        maxAttempts: (j['maxAttempts'] as num?)?.toInt() ?? 7,
-        timeLimitMinutes: (j['timeLimit'] as num?)?.toInt(),
-      );
+    j['id'] as String,
+    _s(j, ['title', 'name']) ?? 'Quiz',
+    passingScore: (j['passingScore'] as num?)?.toInt() ?? 70,
+    maxAttempts: (j['maxAttempts'] as num?)?.toInt() ?? 7,
+    timeLimitMinutes: (j['timeLimit'] as num?)?.toInt(),
+  );
 }
 
 enum QuestionKind { single, multiple, trueFalse, shortAnswer }
@@ -209,7 +224,13 @@ class QuizOption {
 }
 
 class QuizQuestion {
-  const QuizQuestion(this.id, this.text, this.kind, this.options, {this.points = 1});
+  const QuizQuestion(
+    this.id,
+    this.text,
+    this.kind,
+    this.options, {
+    this.points = 1,
+  });
   final String id, text;
   final QuestionKind kind;
   final List<QuizOption> options;
@@ -240,17 +261,23 @@ class QuizQuestion {
     final options = <QuizOption>[
       for (var i = 0; i < list.length; i++)
         if (list[i] is Map)
-          QuizOption(((list[i] as Map)['index'] as num?)?.toInt() ?? i,
-              '${(list[i] as Map)['text'] ?? ''}')
+          QuizOption(
+            ((list[i] as Map)['index'] as num?)?.toInt() ?? i,
+            '${(list[i] as Map)['text'] ?? ''}',
+          )
         else
           QuizOption(i, '${list[i]}'),
     ];
     if (kind == QuestionKind.trueFalse && options.isEmpty) {
       options.addAll(const [QuizOption(0, 'True'), QuizOption(1, 'False')]);
     }
-    return QuizQuestion(j['id'] as String, _s(j, ['questionText']) ?? '', kind,
-        options,
-        points: (j['points'] as num?)?.toInt() ?? 1);
+    return QuizQuestion(
+      j['id'] as String,
+      _s(j, ['questionText']) ?? '',
+      kind,
+      options,
+      points: (j['points'] as num?)?.toInt() ?? 1,
+    );
   }
 }
 
@@ -281,18 +308,18 @@ class QuizResult {
   int get percentage => maxScore <= 0 ? 0 : (score * 100) ~/ maxScore;
 
   factory QuizResult.fromJson(Map<String, dynamic> j) => QuizResult(
-        score: (j['score'] as num?)?.toInt() ?? 0,
-        maxScore: (j['maxScore'] as num?)?.toInt() ?? 0,
-        status: (j['status'] as String?) ?? '',
-        questions: [
-          for (final q in ((j['questionResults'] as List?) ?? const []))
-            QuestionResult(
-              '${(q as Map)['questionText'] ?? ''}',
-              q['isCorrect'] as bool?,
-              q['explanation'] as String?,
-            ),
-        ],
-      );
+    score: (j['score'] as num?)?.toInt() ?? 0,
+    maxScore: (j['maxScore'] as num?)?.toInt() ?? 0,
+    status: (j['status'] as String?) ?? '',
+    questions: [
+      for (final q in ((j['questionResults'] as List?) ?? const []))
+        QuestionResult(
+          '${(q as Map)['questionText'] ?? ''}',
+          q['isCorrect'] as bool?,
+          q['explanation'] as String?,
+        ),
+    ],
+  );
 }
 
 /// `GET /learning/continue-learning`. Naming trap in the API: `lastLessonTitle`
@@ -311,11 +338,11 @@ class ContinueItem {
   final String? thumbnail, nextLessonTitle, nextLessonId;
 
   factory ContinueItem.fromJson(Map<String, dynamic> j) => ContinueItem(
-        courseId: j['courseId'] as String,
-        courseTitle: (j['courseTitle'] as String?) ?? 'Course',
-        progress: (j['progressPercentage'] as num?)?.toDouble() ?? 0,
-        thumbnail: j['courseThumbnail'] as String?,
-        nextLessonTitle: j['lastLessonTitle'] as String?,
-        nextLessonId: j['nextLessonId'] as String?,
-      );
+    courseId: j['courseId'] as String,
+    courseTitle: (j['courseTitle'] as String?) ?? 'Course',
+    progress: (j['progressPercentage'] as num?)?.toDouble() ?? 0,
+    thumbnail: j['courseThumbnail'] as String?,
+    nextLessonTitle: j['lastLessonTitle'] as String?,
+    nextLessonId: j['nextLessonId'] as String?,
+  );
 }

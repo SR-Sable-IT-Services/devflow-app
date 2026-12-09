@@ -16,11 +16,15 @@ void main() {
     test('known web paths', () {
       expect(routeForActionUrl('/dashboard/my-courses'), '/learning');
       expect(routeForActionUrl('/courses/java-basics'), '/course/java-basics');
-      expect(routeForActionUrl('/courses/java-basics/lessons/abc-1'),
-          '/lesson/abc-1');
+      expect(
+        routeForActionUrl('/courses/java-basics/lessons/abc-1'),
+        '/lesson/abc-1',
+      );
       expect(routeForActionUrl('/dashboard/certificates'), '/certificates');
-      expect(routeForActionUrl('https://devflowacademy.com/courses/x?utm=1'),
-          '/course/x');
+      expect(
+        routeForActionUrl('https://devflowacademy.com/courses/x?utm=1'),
+        '/course/x',
+      );
       expect(routeForActionUrl('/courses/x/'), '/course/x');
     });
     test('unknown or empty paths give no route', () {
@@ -43,23 +47,25 @@ void main() {
       'title': 'Hi',
       'message': 'm',
       'isRead': true,
-      'createdAt': '2026-12-08T10:00:00'
+      'createdAt': '2026-12-08T10:00:00',
     });
     expect(n.isRead, isTrue);
     expect(n.createdAt!.year, 2026);
     expect(n.copyWith(isRead: false).isRead, isFalse);
   });
 
-  test('certificate parsing tolerates field names; verify link uses the site',
-      () {
-    final c = Certificate.fromJson({
-      'certificateNumber': 'DFA-123',
-      'courseName': 'Java',
-      'issueDate': '2026-12-01T00:00:00'
-    });
-    expect(c.courseTitle, 'Java');
-    expect(c.verifyUrl, endsWith('/verify/DFA-123'));
-  });
+  test(
+    'certificate parsing tolerates field names; verify link uses the site',
+    () {
+      final c = Certificate.fromJson({
+        'certificateNumber': 'DFA-123',
+        'courseName': 'Java',
+        'issueDate': '2026-12-01T00:00:00',
+      });
+      expect(c.courseTitle, 'Java');
+      expect(c.verifyUrl, endsWith('/verify/DFA-123'));
+    },
+  );
 
   test('getBytes returns the PDF bytes with the Bearer token', () async {
     final store = MemoryTokenStore()..write(const Tokens('acc', 'ref'));
@@ -73,7 +79,9 @@ void main() {
     final store = MemoryTokenStore()..write(const Tokens('acc', 'ref'));
     final a = FakeAdapter((_) => json200(<String, Object>{}));
     final repo = AuthRepository(
-        ApiClient(baseUrl: 'https://x', tokens: store, adapter: a), store);
+      ApiClient(baseUrl: 'https://x', tokens: store, adapter: a),
+      store,
+    );
     await repo.deleteAccount(password: 'pw');
     expect(a.requests.single.method, 'DELETE');
     expect(a.requests.single.path, '/users/me');
@@ -83,28 +91,54 @@ void main() {
 
   test('a failed deletion keeps the session and exposes the status', () async {
     final store = MemoryTokenStore()..write(const Tokens('acc', 'ref'));
-    final a = FakeAdapter((_) => status(404, {'success': false, 'message': 'x'}));
+    final a = FakeAdapter(
+      (_) => status(404, {'success': false, 'message': 'x'}),
+    );
     final repo = AuthRepository(
-        ApiClient(baseUrl: 'https://x', tokens: store, adapter: a), store);
+      ApiClient(baseUrl: 'https://x', tokens: store, adapter: a),
+      store,
+    );
     await expectLater(
-        repo.deleteAccount(),
-        throwsA(isA<ApiException>().having((e) => e.statusCode, 'status', 404)));
+      repo.deleteAccount(),
+      throwsA(isA<ApiException>().having((e) => e.statusCode, 'status', 404)),
+    );
     expect(await store.read(), isNotNull);
   });
 
-  test('certificate download rejects a JSON error instead of saving it as PDF', () async {
-    final a = FakeAdapter((_) => ResponseBody.fromString(
-        '{"success":false,"message":"Certificate not found"}', 200,
-        headers: {Headers.contentTypeHeader: ['application/json']}));
-    final api = ApiClient(baseUrl: 'https://x', tokens: MemoryTokenStore(), adapter: a);
-    await expectLater(
+  test(
+    'certificate download rejects a JSON error instead of saving it as PDF',
+    () async {
+      final a = FakeAdapter(
+        (_) => ResponseBody.fromString(
+          '{"success":false,"message":"Certificate not found"}',
+          200,
+          headers: {
+            Headers.contentTypeHeader: ['application/json'],
+          },
+        ),
+      );
+      final api = ApiClient(
+        baseUrl: 'https://x',
+        tokens: MemoryTokenStore(),
+        adapter: a,
+      );
+      await expectLater(
         api.getBytes('/certificates/X', expectContentType: 'application/pdf'),
-        throwsA(isA<ApiException>().having((e) => e.message, 'message', 'Certificate not found')));
-  });
+        throwsA(
+          isA<ApiException>().having(
+            (e) => e.message,
+            'message',
+            'Certificate not found',
+          ),
+        ),
+      );
+    },
+  );
 
   test('certificate: uses the server verifyUrl, never pdfUrl', () {
     final c = Certificate.fromJson({
-      'certificateNumber': 'CERT-3F9A1B2C4D5E', 'courseTitle': 'Java',
+      'certificateNumber': 'CERT-3F9A1B2C4D5E',
+      'courseTitle': 'Java',
       'pdfUrl': 'uploads/certificates/x.pdf',
       'verifyUrl': 'https://devflowacademy.com/verify/CERT-3F9A1B2C4D5E',
       'createdAt': '2026-12-09T13:00:00',
@@ -114,22 +148,60 @@ void main() {
   });
 
   test('wrong password becomes a friendly message', () async {
-    final a = FakeAdapter((_) => status(401, {'success': false, 'message': 'Bad credentials', 'errorCode': 'INVALID_CREDENTIALS'}));
-    final api = ApiClient(baseUrl: 'https://x', tokens: MemoryTokenStore(), adapter: a);
-    await expectLater(api.post('/auth/login', body: {}),
-        throwsA(isA<ApiException>().having((e) => e.message, 'message', 'Email or password is incorrect.')));
+    final a = FakeAdapter(
+      (_) => status(401, {
+        'success': false,
+        'message': 'Bad credentials',
+        'errorCode': 'INVALID_CREDENTIALS',
+      }),
+    );
+    final api = ApiClient(
+      baseUrl: 'https://x',
+      tokens: MemoryTokenStore(),
+      adapter: a,
+    );
+    await expectLater(
+      api.post('/auth/login', body: {}),
+      throwsA(
+        isA<ApiException>().having(
+          (e) => e.message,
+          'message',
+          'Email or password is incorrect.',
+        ),
+      ),
+    );
   });
 
   test('coupon quote: finalAmount and free decide redeem vs pay', () {
-    final q = CouponQuote({'code': 'FREE100', 'originalAmount': 499.0, 'discountAmount': 499.0, 'finalAmount': 0, 'free': true});
+    final q = CouponQuote({
+      'code': 'FREE100',
+      'originalAmount': 499.0,
+      'discountAmount': 499.0,
+      'finalAmount': 0,
+      'free': true,
+    });
     expect((q.free, q.payable), (true, 0));
-    final p = CouponQuote({'code': 'SAVE25', 'originalAmount': 499.0, 'discountAmount': 124.75, 'finalAmount': 374.25, 'free': false});
+    final p = CouponQuote({
+      'code': 'SAVE25',
+      'originalAmount': 499.0,
+      'discountAmount': 124.75,
+      'finalAmount': 374.25,
+      'free': false,
+    });
     expect((p.free, p.payable), (false, 374.25));
   });
 
   test('enrollment: CANCELLED and EXPIRED give no access', () {
-    expect(Enrollment.fromJson({'id': 'e', 'courseId': 'c', 'status': 'CANCELLED'}).hasAccess, isFalse);
-    expect(Enrollment.fromJson({'id': 'e', 'courseId': 'c', 'status': 'COMPLETED'}).hasAccess, isTrue);
+    expect(
+      Enrollment.fromJson({'id': 'e', 'courseId': 'c', 'status': 'CANCELLED'})
+          .hasAccess,
+      isFalse,
+    );
+    expect(
+      Enrollment.fromJson({'id': 'e', 'courseId': 'c', 'status': 'COMPLETED'})
+          .hasAccess,
+      isTrue,
+    );
   });
 
   test('notification read flag arrives as `read`; unread-count is {count}', () {

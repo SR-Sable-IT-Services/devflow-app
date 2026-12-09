@@ -14,25 +14,28 @@ class ApiClient {
     required this.tokens,
     this.onSessionExpired,
     HttpClientAdapter? adapter,
-  })  : dio = Dio(BaseOptions(
-          baseUrl: baseUrl,
-          connectTimeout: const Duration(seconds: 15),
-          receiveTimeout: const Duration(seconds: 30),
-          headers: {'Accept': 'application/json'},
-        )),
-        _refreshDio = Dio(BaseOptions(
-          baseUrl: baseUrl,
-          connectTimeout: const Duration(seconds: 15),
-          receiveTimeout: const Duration(seconds: 30),
-        )) {
+  }) : dio = Dio(
+         BaseOptions(
+           baseUrl: baseUrl,
+           connectTimeout: const Duration(seconds: 15),
+           receiveTimeout: const Duration(seconds: 30),
+           headers: {'Accept': 'application/json'},
+         ),
+       ),
+       _refreshDio = Dio(
+         BaseOptions(
+           baseUrl: baseUrl,
+           connectTimeout: const Duration(seconds: 15),
+           receiveTimeout: const Duration(seconds: 30),
+         ),
+       ) {
     if (adapter != null) {
       dio.httpClientAdapter = adapter;
       _refreshDio.httpClientAdapter = adapter;
     }
-    dio.interceptors.add(InterceptorsWrapper(
-      onRequest: _attachToken,
-      onError: _refreshOn401,
-    ));
+    dio.interceptors.add(
+      InterceptorsWrapper(onRequest: _attachToken, onError: _refreshOn401),
+    );
   }
 
   final Dio dio;
@@ -45,7 +48,9 @@ class ApiClient {
   static bool _isAuthPath(String path) => path.contains('/auth/');
 
   Future<void> _attachToken(
-      RequestOptions o, RequestInterceptorHandler h) async {
+    RequestOptions o,
+    RequestInterceptorHandler h,
+  ) async {
     if (!_isAuthPath(o.path)) {
       final t = await tokens.read();
       if (t != null) o.headers['Authorization'] = 'Bearer ${t.access}';
@@ -77,13 +82,17 @@ class ApiClient {
     final t = await tokens.read();
     if (t == null) return false;
     try {
-      final r = await _refreshDio
-          .post('/auth/refresh', data: {'refreshToken': t.refresh});
+      final r = await _refreshDio.post(
+        '/auth/refresh',
+        data: {'refreshToken': t.refresh},
+      );
       final d = (r.data as Map)['data'] as Map;
-      await tokens.write(Tokens(
-        d['accessToken'] as String,
-        (d['refreshToken'] as String?) ?? t.refresh,
-      ));
+      await tokens.write(
+        Tokens(
+          d['accessToken'] as String,
+          (d['refreshToken'] as String?) ?? t.refresh,
+        ),
+      );
       return true;
     } on DioException {
       await tokens.clear();
@@ -97,9 +106,11 @@ class ApiClient {
   Future<dynamic> get(String path, {Map<String, dynamic>? query}) =>
       _send(() => dio.get(path, queryParameters: query));
 
-  Future<dynamic> post(String path,
-          {Object? body, Map<String, dynamic>? query}) =>
-      _send(() => dio.post(path, data: body, queryParameters: query));
+  Future<dynamic> post(
+    String path, {
+    Object? body,
+    Map<String, dynamic>? query,
+  }) => _send(() => dio.post(path, data: body, queryParameters: query));
 
   Future<dynamic> put(String path, {Object? body}) =>
       _send(() => dio.put(path, data: body));
@@ -117,15 +128,19 @@ class ApiClient {
   /// of being returned as if it were the file.
   Future<List<int>> getBytes(String path, {String? expectContentType}) async {
     try {
-      final r = await dio.get<List<int>>(path,
-          options: Options(responseType: ResponseType.bytes));
+      final r = await dio.get<List<int>>(
+        path,
+        options: Options(responseType: ResponseType.bytes),
+      );
       final bytes = r.data ?? const <int>[];
       final type = r.headers.value('content-type') ?? '';
       if (expectContentType != null && !type.startsWith(expectContentType)) {
         var message = 'Could not download the file.';
         try {
           final j = jsonDecode(utf8.decode(bytes));
-          if (j is Map && j['message'] is String) message = j['message'] as String;
+          if (j is Map && j['message'] is String) {
+            message = j['message'] as String;
+          }
         } catch (_) {}
         throw ApiException(message, statusCode: r.statusCode);
       }
@@ -157,34 +172,49 @@ class ApiClient {
     final code = e.response?.statusCode;
     final body = e.response?.data;
     if (body is Map && body['errorCode'] == 'INVALID_CREDENTIALS') {
-      return ApiException('Email or password is incorrect.',
-          errorCode: 'INVALID_CREDENTIALS', statusCode: code);
+      return ApiException(
+        'Email or password is incorrect.',
+        errorCode: 'INVALID_CREDENTIALS',
+        statusCode: code,
+      );
     }
     if (body is Map && body['errorCode'] == 'AUTHENTICATION_FAILED') {
       return ApiException(
-          'This account is locked or inactive. Please contact support.',
-          errorCode: 'AUTHENTICATION_FAILED', statusCode: code);
+        'This account is locked or inactive. Please contact support.',
+        errorCode: 'AUTHENTICATION_FAILED',
+        statusCode: code,
+      );
     }
     if (body is Map && body['message'] is String) {
-      return ApiException(body['message'] as String,
-          errorCode: body['errorCode'] as String?, statusCode: code);
+      return ApiException(
+        body['message'] as String,
+        errorCode: body['errorCode'] as String?,
+        statusCode: code,
+      );
     }
     if (code == 429) {
-      return ApiException('Too many requests. Please try again in a moment.',
-          errorCode: 'TOO_MANY_REQUESTS', statusCode: code);
+      return ApiException(
+        'Too many requests. Please try again in a moment.',
+        errorCode: 'TOO_MANY_REQUESTS',
+        statusCode: code,
+      );
     }
     if (e.type == DioExceptionType.connectionError ||
         e.type == DioExceptionType.connectionTimeout) {
       return ApiException('No connection. Check your internet and try again.');
     }
-    return ApiException('Something went wrong. Please try again.',
-        statusCode: code);
+    return ApiException(
+      'Something went wrong. Please try again.',
+      statusCode: code,
+    );
   }
 }
 
 /// Paged endpoints return `{content, page, size, totalElements, ...}`; some
 /// list endpoints return a bare array. Accept both.
 List<Map<String, dynamic>> asObjectList(dynamic data) {
-  final raw = data is Map ? (data['content'] as List? ?? const []) : (data as List? ?? const []);
+  final raw = data is Map
+      ? (data['content'] as List? ?? const [])
+      : (data as List? ?? const []);
   return raw.cast<Map<String, dynamic>>();
 }

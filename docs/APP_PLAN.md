@@ -27,7 +27,7 @@ Sizes are rough effort for one developer: **S** under 2 days, **M** 2 to 5 days,
 
 ## 2. Where we are
 
-### Built and tested (38 unit and widget tests, `flutter analyze` clean)
+### Built and tested (50 unit and widget tests, `flutter analyze` clean)
 - API client: Bearer mode, envelope unwrapping, one shared token refresh, friendly
   messages for wrong password and locked accounts.
 - Auth: login, register, forgot password, logout, social sign-in client code.
@@ -154,18 +154,32 @@ done.
 Project, theme, API client, auth, catalogue, checkout, player, quizzes, notifications,
 certificates, native config. **Remaining:** real logo (icon/splash), first device run.
 
-### M1. Make it real: run it, harden it (about 1 week)
-- [ ] Run on an Android phone against production with a **test account**; fix whatever the first
-      real responses break. Capture screenshots.
-- [ ] `dev`/`prod` flavors; a visible "environment" badge in debug builds.
-- [ ] Pagination: explore "load more", enrolments, notifications (default page size 20).
-- [ ] Cache and de-duplicate requests (outline, course); pull to refresh everywhere.
-- [ ] Offline/failed-network states and retry on every list; skeleton loaders (no spinner over
-      100 ms rule).
-- [ ] Session expiry flow: friendly "please sign in again" after 7 days; keep the user's place.
-- [ ] Empty states with one clear action each.
-- [ ] Accessibility pass: labels, 44 pt targets, contrast 4.5:1, text scaling to 200%.
-- [ ] Light/dark/system theme setting (stored locally).
+### M1. Make it real: run it, harden it (code DONE, device run PENDING)
+- [ ] **Run on an Android phone against production with a test account** and fix whatever the
+      first real responses break. *Cannot be done from the cloud session; it needs you or a
+      machine with a device. Everything below was verified in tests and renders only.*
+- [x] Environments: `env/dev.json` (local backend, test payment keys) and `env/prod.json`, run with
+      `--dart-define-from-file=env/dev.json`; a "DEV" corner ribbon on non-production builds;
+      cleartext http to `10.0.2.2` allowed in Android **debug** builds only. (Full Android
+      productFlavors and iOS schemes are not needed yet; revisit at M5 if you want two installable apps.)
+- [x] Pagination: explore, my learning and notifications load 20 at a time, with a footer that
+      retries a failed next page without losing the pages already shown.
+- [x] Skeleton loaders instead of spinners (pulse stops with the OS reduce-motion setting).
+- [x] Error states that say what happened (offline gets its own wording) with Try again everywhere.
+- [x] Empty states, each with one action (Clear search, Browse courses).
+- [x] Pull to refresh on every list.
+- [x] Session expiry: a one-time notice with a Sign in action; signing in returns you to the
+      screen you were on (`/login?from=...`, only in-app paths are accepted).
+- [x] Light, dark or system theme in Settings, remembered across launches; privacy policy,
+      licences and version there too.
+- [x] Accessibility, partly: course cards read as one labelled button, decorative images hidden
+      from screen readers, 44 pt targets, layout tested at 200% text size, and two real
+      defects found by rendering and fixed (AppBar title had no size; the purple "Free" label
+      was 3:1 on the dark card, now 8.7:1).
+- [ ] Accessibility still to do: a real TalkBack and VoiceOver pass on a device.
+- [ ] Request caching with an expiry (providers already de-duplicate while alive; lists do not
+      go stale-aware yet).
+- [ ] `integration_test` flows against a fake server (widget and unit tests cover the pieces).
 **Exit:** a tester completes sign up -> enrol free -> read -> quiz -> certificate on a real phone.
 
 ### M2. Account and profile (about 1 week)

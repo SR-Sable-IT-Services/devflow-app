@@ -2,6 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../shared/nav.dart';
+import '../../shared/paged_list.dart';
+import '../../shared/states.dart';
 import '../../shared/widgets.dart';
 import '../auth/auth_controller.dart';
 import 'notification_models.dart';
@@ -11,7 +14,10 @@ class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
 
   Future<void> _open(
-      BuildContext context, WidgetRef ref, AppNotification n) async {
+    BuildContext context,
+    WidgetRef ref,
+    AppNotification n,
+  ) async {
     final repo = ref.read(notificationRepositoryProvider);
     final route = routeForActionUrl(n.actionUrl);
     if (!n.isRead) {
@@ -28,10 +34,12 @@ class NotificationsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (ref.watch(authProvider).value == null) {
       return Scaffold(
-          appBar: AppBar(title: const Text('Notifications')),
-          body: SignInPrompt(
-              message: 'Sign in to see your notifications.',
-              onSignIn: () => context.push('/login')));
+        appBar: AppBar(title: const Text('Notifications')),
+        body: SignInPrompt(
+          message: 'Sign in to see your notifications.',
+          onSignIn: () => goToLogin(context),
+        ),
+      );
     }
     final list = ref.watch(notificationsProvider);
     final unread = ref.watch(unreadCountProvider).value ?? 0;
@@ -54,43 +62,38 @@ class NotificationsScreen extends ConsumerWidget {
             ),
         ],
       ),
-      body: RefreshIndicator(
-        onRefresh: () async {
-          ref.invalidate(unreadCountProvider);
-          ref.invalidate(notificationsProvider);
-          await ref.read(notificationsProvider.future);
-        },
-        child: list.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) =>
-              ErrorView(e, onRetry: () => ref.invalidate(notificationsProvider)),
-          data: (l) => l.isEmpty
-              ? ListView(children: const [
-                  SizedBox(height: 120),
-                  Center(child: Text('You are all caught up.')),
-                ])
-              : ListView.separated(
-                  itemCount: l.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
-                  itemBuilder: (_, i) {
-                    final n = l[i];
-                    return ListTile(
-                      leading: Icon(
-                          n.isRead
-                              ? Icons.notifications_none
-                              : Icons.notifications_active,
-                          color: n.isRead
-                              ? null
-                              : Theme.of(context).colorScheme.primary),
-                      title: Text(n.title,
-                          style: TextStyle(
-                              fontWeight:
-                                  n.isRead ? FontWeight.w400 : FontWeight.w700)),
-                      subtitle: Text(n.message),
-                      onTap: () => _open(context, ref, n),
-                    );
-                  },
-                ),
+      body: list.when(
+        loading: () => const SkeletonList(height: 72),
+        error: (e, _) =>
+            ErrorState(e, onRetry: () => ref.invalidate(notificationsProvider)),
+        data: (page) => PagedListView<AppNotification>(
+          state: page,
+          padding: EdgeInsets.zero,
+          separator: 0,
+          onRefresh: () async {
+            ref.invalidate(unreadCountProvider);
+            ref.invalidate(notificationsProvider);
+            await ref.read(notificationsProvider.future);
+          },
+          onLoadMore: () => ref.read(notificationsProvider.notifier).loadMore(),
+          empty: const EmptyState(
+            icon: Icons.notifications_none,
+            message: 'You are all caught up.',
+          ),
+          itemBuilder: (context, n) => ListTile(
+            leading: Icon(
+              n.isRead ? Icons.notifications_none : Icons.notifications_active,
+              color: n.isRead ? null : Theme.of(context).colorScheme.primary,
+            ),
+            title: Text(
+              n.title,
+              style: TextStyle(
+                fontWeight: n.isRead ? FontWeight.w400 : FontWeight.w700,
+              ),
+            ),
+            subtitle: Text(n.message),
+            onTap: () => _open(context, ref, n),
+          ),
         ),
       ),
     );

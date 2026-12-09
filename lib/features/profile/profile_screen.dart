@@ -4,10 +4,17 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../shared/widgets.dart';
+import '../../shared/nav.dart';
 import '../auth/auth_controller.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
+
+  Widget _settings(BuildContext context) => IconButton(
+    tooltip: 'Settings',
+    icon: const Icon(Icons.settings_outlined),
+    onPressed: () => context.push('/settings'),
+  );
 
   Future<void> _deleteAccount(BuildContext context, WidgetRef ref) async {
     final pass = TextEditingController();
@@ -15,27 +22,35 @@ class ProfileScreen extends ConsumerWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Delete your account?'),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Text(
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
               'This permanently removes your profile and learning progress. '
-              'Payment records are kept as the law requires. This cannot be undone.'),
-          const SizedBox(height: 16),
-          TextField(
-            controller: pass,
-            obscureText: true,
-            decoration: const InputDecoration(
-                labelText: 'Password (leave empty if you use Google or Apple)'),
-          ),
-        ]),
+              'Payment records are kept as the law requires. This cannot be undone.',
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: pass,
+              obscureText: true,
+              decoration: const InputDecoration(
+                labelText: 'Password (leave empty if you use Google or Apple)',
+              ),
+            ),
+          ],
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Keep my account')),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Keep my account'),
+          ),
           TextButton(
-              style: TextButton.styleFrom(
-                  foregroundColor: Theme.of(ctx).colorScheme.error),
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Delete account')),
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(ctx).colorScheme.error,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete account'),
+          ),
         ],
       ),
     );
@@ -46,10 +61,11 @@ class ProfileScreen extends ConsumerWidget {
     } on ApiException catch (e) {
       if (!context.mounted) return;
       showMessage(
-          context,
-          e.statusCode == 404 || e.statusCode == 405
-              ? 'Account deletion is not available yet. Email support and we will remove it.'
-              : e.message);
+        context,
+        e.statusCode == 404 || e.statusCode == 405
+            ? 'Account deletion is not available yet. Email support and we will remove it.'
+            : e.message,
+      );
     } catch (e) {
       if (context.mounted) showMessage(context, errorText(e));
     }
@@ -60,45 +76,62 @@ class ProfileScreen extends ConsumerWidget {
     final user = ref.watch(authProvider).value;
     if (user == null) {
       return Scaffold(
-          appBar: AppBar(title: const Text('Profile')),
-          body: SignInPrompt(
-              message: 'Sign in to manage your profile.',
-              onSignIn: () => context.push('/login')));
+        appBar: AppBar(
+          title: const Text('Profile'),
+          actions: [_settings(context)],
+        ),
+        body: SignInPrompt(
+          message: 'Sign in to manage your profile.',
+          onSignIn: () => goToLogin(context),
+        ),
+      );
     }
     return Scaffold(
-      appBar: AppBar(title: const Text('Profile')),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        ListTile(
-          leading: CircleAvatar(
-              backgroundImage:
-                  user.avatarUrl == null ? null : NetworkImage(user.avatarUrl!),
+      appBar: AppBar(
+        title: const Text('Profile'),
+        actions: [_settings(context)],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          ListTile(
+            leading: CircleAvatar(
+              backgroundImage: user.avatarUrl == null
+                  ? null
+                  : NetworkImage(user.avatarUrl!),
               child: user.avatarUrl == null
                   ? Text(user.firstName.isEmpty ? '?' : user.firstName[0])
-                  : null),
-          title: Text(user.fullName),
-          subtitle: Text(user.email),
-        ),
-        const Divider(),
-        ListTile(
-          leading: const Icon(Icons.workspace_premium_outlined),
-          title: const Text('Certificates'),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => context.push('/certificates'),
-        ),
-        ListTile(
-          leading: const Icon(Icons.logout),
-          title: const Text('Sign out'),
-          onTap: () => ref.read(authProvider.notifier).logout(),
-        ),
-        const Divider(),
-        ListTile(
-          leading: Icon(Icons.delete_outline,
-              color: Theme.of(context).colorScheme.error),
-          title: Text('Delete account',
-              style: TextStyle(color: Theme.of(context).colorScheme.error)),
-          onTap: () => _deleteAccount(context, ref),
-        ),
-      ]),
+                  : null,
+            ),
+            title: Text(user.fullName),
+            subtitle: Text(user.email),
+          ),
+          const Divider(),
+          ListTile(
+            leading: const Icon(Icons.workspace_premium_outlined),
+            title: const Text('Certificates'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/certificates'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.logout),
+            title: const Text('Sign out'),
+            onTap: () => ref.read(authProvider.notifier).logout(),
+          ),
+          const Divider(),
+          ListTile(
+            leading: Icon(
+              Icons.delete_outline,
+              color: Theme.of(context).colorScheme.error,
+            ),
+            title: Text(
+              'Delete account',
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+            onTap: () => _deleteAccount(context, ref),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/config.dart';
+import '../../shared/nav.dart';
 import '../../shared/widgets.dart';
 import 'auth_controller.dart';
 import 'auth_repository.dart';
@@ -13,12 +14,11 @@ class _AuthScaffold extends StatelessWidget {
   final List<Widget> children;
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(title)),
-        body: SafeArea(
-          child: ListView(
-              padding: const EdgeInsets.all(24), children: children),
-        ),
-      );
+    appBar: AppBar(title: Text(title)),
+    body: SafeArea(
+      child: ListView(padding: const EdgeInsets.all(24), children: children),
+    ),
+  );
 }
 
 String? _required(String? v) =>
@@ -30,7 +30,10 @@ String? _email(String? v) => (v == null || !v.contains('@') || !v.contains('.'))
     : null;
 
 class LoginScreen extends ConsumerStatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.from});
+
+  /// Where to return after signing in (see `goToLogin`).
+  final String? from;
   @override
   ConsumerState<LoginScreen> createState() => _LoginState();
 }
@@ -45,7 +48,7 @@ class _LoginState extends ConsumerState<LoginScreen> {
     setState(() => _busy = true);
     try {
       await f();
-      if (mounted) context.go('/');
+      if (mounted) context.go(safeReturnPath(widget.from));
     } catch (e) {
       if (mounted) showMessage(context, errorText(e));
     } finally {
@@ -56,63 +59,78 @@ class _LoginState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final auth = ref.read(authProvider.notifier);
-    return _AuthScaffold(title: 'Sign in', children: [
-      Form(
-        key: _form,
-        child: Column(children: [
-          TextFormField(
-            controller: _email0,
-            decoration: const InputDecoration(labelText: 'Email'),
-            keyboardType: TextInputType.emailAddress,
-            autofillHints: const [AutofillHints.email],
-            validator: _email,
-            autovalidateMode: AutovalidateMode.onUnfocus,
+    return _AuthScaffold(
+      title: 'Sign in',
+      children: [
+        Form(
+          key: _form,
+          child: Column(
+            children: [
+              TextFormField(
+                controller: _email0,
+                decoration: const InputDecoration(labelText: 'Email'),
+                keyboardType: TextInputType.emailAddress,
+                autofillHints: const [AutofillHints.email],
+                validator: _email,
+                autovalidateMode: AutovalidateMode.onUnfocus,
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _pass,
+                decoration: const InputDecoration(labelText: 'Password'),
+                obscureText: true,
+                autofillHints: const [AutofillHints.password],
+                validator: _required,
+              ),
+              const SizedBox(height: 20),
+              FilledButton(
+                onPressed: _busy
+                    ? null
+                    : () {
+                        if (_form.currentState!.validate()) {
+                          _run(() => auth.login(_email0.text, _pass.text));
+                        }
+                      },
+                child: Text(_busy ? 'Signing in…' : 'Sign in'),
+              ),
+              TextButton(
+                onPressed: () => context.push('/forgot'),
+                child: const Text('Forgot password?'),
+              ),
+            ],
           ),
-          const SizedBox(height: 16),
-          TextFormField(
-            controller: _pass,
-            decoration: const InputDecoration(labelText: 'Password'),
-            obscureText: true,
-            autofillHints: const [AutofillHints.password],
-            validator: _required,
-          ),
-          const SizedBox(height: 20),
-          FilledButton(
-            onPressed: _busy
-                ? null
-                : () {
-                    if (_form.currentState!.validate()) {
-                      _run(() => auth.login(_email0.text, _pass.text));
-                    }
-                  },
-            child: Text(_busy ? 'Signing in…' : 'Sign in'),
-          ),
-          TextButton(
-              onPressed: () => context.push('/forgot'),
-              child: const Text('Forgot password?')),
-        ]),
-      ),
-      const SizedBox(height: 8),
-      if (AppConfig.googleSignInEnabled)
-        OutlinedButton(
+        ),
+        const SizedBox(height: 8),
+        if (AppConfig.googleSignInEnabled)
+          OutlinedButton(
             onPressed: _busy ? null : () => _run(auth.google),
-            child: const Text('Continue with Google')),
-      if (AuthRepository.appleSignInAvailable) ...[
-        const SizedBox(height: 12),
-        OutlinedButton(
+            child: const Text('Continue with Google'),
+          ),
+        if (AuthRepository.appleSignInAvailable) ...[
+          const SizedBox(height: 12),
+          OutlinedButton(
             onPressed: _busy ? null : () => _run(auth.apple),
-            child: const Text('Continue with Apple')),
+            child: const Text('Continue with Apple'),
+          ),
+        ],
+        const SizedBox(height: 12),
+        TextButton(
+          onPressed: () => context.push(
+            Uri(
+              path: '/register',
+              queryParameters: {if (widget.from != null) 'from': widget.from!},
+            ).toString(),
+          ),
+          child: const Text('New here? Create an account'),
+        ),
       ],
-      const SizedBox(height: 12),
-      TextButton(
-          onPressed: () => context.push('/register'),
-          child: const Text('New here? Create an account')),
-    ]);
+    );
   }
 }
 
 class RegisterScreen extends ConsumerStatefulWidget {
-  const RegisterScreen({super.key});
+  const RegisterScreen({super.key, this.from});
+  final String? from;
   @override
   ConsumerState<RegisterScreen> createState() => _RegisterState();
 }
@@ -129,12 +147,15 @@ class _RegisterState extends ConsumerState<RegisterScreen> {
     if (!_form.currentState!.validate()) return;
     setState(() => _busy = true);
     try {
-      await ref.read(authProvider.notifier).register(
-          firstName: _first.text,
-          lastName: _last.text,
-          email: _email0.text,
-          password: _pass.text);
-      if (mounted) context.go('/');
+      await ref
+          .read(authProvider.notifier)
+          .register(
+            firstName: _first.text,
+            lastName: _last.text,
+            email: _email0.text,
+            password: _pass.text,
+          );
+      if (mounted) context.go(safeReturnPath(widget.from));
     } catch (e) {
       if (mounted) showMessage(context, errorText(e));
     } finally {
@@ -143,41 +164,50 @@ class _RegisterState extends ConsumerState<RegisterScreen> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      _AuthScaffold(title: 'Create account', children: [
-        Form(
-          key: _form,
-          child: Column(children: [
+  Widget build(BuildContext context) => _AuthScaffold(
+    title: 'Create account',
+    children: [
+      Form(
+        key: _form,
+        child: Column(
+          children: [
             TextFormField(
-                controller: _first,
-                decoration: const InputDecoration(labelText: 'First name'),
-                validator: _name),
+              controller: _first,
+              decoration: const InputDecoration(labelText: 'First name'),
+              validator: _name,
+            ),
             const SizedBox(height: 16),
             TextFormField(
-                controller: _last,
-                decoration: const InputDecoration(labelText: 'Last name'),
-                validator: _name),
+              controller: _last,
+              decoration: const InputDecoration(labelText: 'Last name'),
+              validator: _name,
+            ),
             const SizedBox(height: 16),
             TextFormField(
-                controller: _email0,
-                decoration: const InputDecoration(labelText: 'Email'),
-                keyboardType: TextInputType.emailAddress,
-                validator: _email),
+              controller: _email0,
+              decoration: const InputDecoration(labelText: 'Email'),
+              keyboardType: TextInputType.emailAddress,
+              validator: _email,
+            ),
             const SizedBox(height: 16),
             TextFormField(
-                controller: _pass,
-                decoration: const InputDecoration(labelText: 'Password'),
-                obscureText: true,
-                validator: (v) => (v == null || v.length < 8)
-                    ? 'Use at least 8 characters'
-                    : null),
+              controller: _pass,
+              decoration: const InputDecoration(labelText: 'Password'),
+              obscureText: true,
+              validator: (v) => (v == null || v.length < 8)
+                  ? 'Use at least 8 characters'
+                  : null,
+            ),
             const SizedBox(height: 20),
             FilledButton(
-                onPressed: _busy ? null : _submit,
-                child: Text(_busy ? 'Creating…' : 'Create account')),
-          ]),
+              onPressed: _busy ? null : _submit,
+              child: Text(_busy ? 'Creating…' : 'Create account'),
+            ),
+          ],
         ),
-      ]);
+      ),
+    ],
+  );
 }
 
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
@@ -199,7 +229,10 @@ class _ForgotState extends ConsumerState<ForgotPasswordScreen> {
     try {
       await ref.read(authRepositoryProvider).forgotPassword(_email0.text);
       if (mounted) {
-        showMessage(context, 'If that account exists, a reset link is on its way.');
+        showMessage(
+          context,
+          'If that account exists, a reset link is on its way.',
+        );
         context.pop();
       }
     } catch (e) {
@@ -210,15 +243,19 @@ class _ForgotState extends ConsumerState<ForgotPasswordScreen> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      _AuthScaffold(title: 'Reset password', children: [
-        TextField(
-            controller: _email0,
-            decoration: const InputDecoration(labelText: 'Email'),
-            keyboardType: TextInputType.emailAddress),
-        const SizedBox(height: 20),
-        FilledButton(
-            onPressed: _busy ? null : _submit,
-            child: const Text('Send reset link')),
-      ]);
+  Widget build(BuildContext context) => _AuthScaffold(
+    title: 'Reset password',
+    children: [
+      TextField(
+        controller: _email0,
+        decoration: const InputDecoration(labelText: 'Email'),
+        keyboardType: TextInputType.emailAddress,
+      ),
+      const SizedBox(height: 20),
+      FilledButton(
+        onPressed: _busy ? null : _submit,
+        child: const Text('Send reset link'),
+      ),
+    ],
+  );
 }

@@ -2,13 +2,21 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
+import 'core/app_state.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   registerFontLicenses();
-  runApp(const ProviderScope(child: DevFlowApp()));
+  final prefs = await SharedPreferences.getInstance();
+  runApp(
+    ProviderScope(
+      overrides: [sharedPrefsProvider.overrideWithValue(prefs)],
+      child: const DevFlowApp(),
+    ),
+  );
 }
 
 /// The SIL Open Font License requires the notice to ship with the app; show
@@ -21,7 +29,9 @@ void registerFontLicenses() {
   };
   LicenseRegistry.addLicense(() async* {
     for (final e in fonts.entries) {
-      yield LicenseEntryWithLineBreaks([e.key], await rootBundle.loadString(e.value));
+      yield LicenseEntryWithLineBreaks([
+        e.key,
+      ], await rootBundle.loadString(e.value));
     }
   });
 }

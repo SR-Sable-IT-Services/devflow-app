@@ -2,6 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../shared/nav.dart';
+import '../../shared/paged_list.dart';
+import '../../shared/states.dart';
 import '../../shared/widgets.dart';
 import '../auth/auth_controller.dart';
 import '../learning/learning_models.dart';
@@ -21,38 +24,53 @@ class HomeScreen extends ConsumerWidget {
     final featured = ref.watch(coursesProvider(const CourseQuery()));
     return Scaffold(
       appBar: AppBar(
-          title: Text(user == null ? 'Dev Flow Academy' : 'Hi, ${user.firstName}')),
+        title: Text(
+          user == null ? 'Dev Flow Academy' : 'Hi, ${user.firstName}',
+        ),
+      ),
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(coursesProvider);
           ref.invalidate(continueLearningProvider);
+          await ref.read(coursesProvider(const CourseQuery()).future);
         },
-        child: ListView(padding: const EdgeInsets.all(16), children: [
-          if (cont?.value?.isNotEmpty ?? false) ...[
-            Text('Continue learning',
-                style: Theme.of(context).textTheme.titleMedium),
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            if (cont?.value?.isNotEmpty ?? false) ...[
+              Text(
+                'Continue learning',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 8),
+              for (final c in cont!.value!.take(3)) _ContinueTile(c),
+              const SizedBox(height: 16),
+            ],
+            Text(
+              'Featured courses',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 8),
-            for (final c in cont!.value!.take(3)) _ContinueTile(c),
-            const SizedBox(height: 16),
+            featured.when(
+              data: (l) => Column(
+                children: [
+                  for (final c in l.take(8))
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: CourseCard(
+                        c,
+                        onTap: () => context.push('/course/${c.key}'),
+                      ),
+                    ),
+                ],
+              ),
+              loading: () =>
+                  const SizedBox(height: 360, child: SkeletonList(count: 3)),
+              error: (e, _) =>
+                  ErrorState(e, onRetry: () => ref.invalidate(coursesProvider)),
+            ),
           ],
-          Text('Featured courses',
-              style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          featured.when(
-            data: (l) => Column(children: [
-              for (final c in l.take(8))
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: CourseCard(c, onTap: () => context.push('/course/${c.key}')),
-                ),
-            ]),
-            loading: () => const Padding(
-                padding: EdgeInsets.all(32),
-                child: Center(child: CircularProgressIndicator())),
-            error: (e, _) => ErrorView(e,
-                onRetry: () => ref.invalidate(coursesProvider)),
-          ),
-        ]),
+        ),
       ),
     );
   }
@@ -63,19 +81,22 @@ class _ContinueTile extends StatelessWidget {
   final ContinueItem c;
   @override
   Widget build(BuildContext context) => Card(
-        child: ListTile(
-          title: Text(c.courseTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
-          subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            if (c.nextLessonTitle != null) Text('Next: ${c.nextLessonTitle}'),
-            const SizedBox(height: 6),
-            LinearProgressIndicator(value: (c.progress / 100).clamp(0, 1)),
-          ]),
-          trailing: Text('${c.progress.round()}%'),
-          onTap: () => c.nextLessonId != null
-              ? context.push('/lesson/${c.nextLessonId}?course=${c.courseId}')
-              : context.push('/course/${c.courseId}/learn'),
-        ),
-      );
+    child: ListTile(
+      title: Text(c.courseTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (c.nextLessonTitle != null) Text('Next: ${c.nextLessonTitle}'),
+          const SizedBox(height: 6),
+          LinearProgressIndicator(value: (c.progress / 100).clamp(0, 1)),
+        ],
+      ),
+      trailing: Text('${c.progress.round()}%'),
+      onTap: () => c.nextLessonId != null
+          ? context.push('/lesson/${c.nextLessonId}?course=${c.courseId}')
+          : context.push('/course/${c.courseId}/learn'),
+    ),
+  );
 }
 
 class _EnrollmentTile extends StatelessWidget {
@@ -83,16 +104,16 @@ class _EnrollmentTile extends StatelessWidget {
   final Enrollment e;
   @override
   Widget build(BuildContext context) => Card(
-        child: ListTile(
-          title: Text(e.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-          subtitle: Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: LinearProgressIndicator(value: (e.progress / 100).clamp(0, 1)),
-          ),
-          trailing: Text('${e.progress.round()}%'),
-          onTap: () => context.push('/course/${e.courseId}/learn'),
-        ),
-      );
+    child: ListTile(
+      title: Text(e.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: LinearProgressIndicator(value: (e.progress / 100).clamp(0, 1)),
+      ),
+      trailing: Text('${e.progress.round()}%'),
+      onTap: () => context.push('/course/${e.courseId}/learn'),
+    ),
+  );
 }
 
 class ExploreScreen extends ConsumerStatefulWidget {
@@ -105,63 +126,98 @@ class _ExploreState extends ConsumerState<ExploreScreen> {
   CourseQuery _q = const CourseQuery();
   final _ctrl = TextEditingController();
 
+  void _set(CourseQuery q) => setState(() => _q = q);
+
   @override
   Widget build(BuildContext context) {
-    final courses = ref.watch(coursesProvider(_q));
+    final provider = coursesPagedProvider(_q);
+    final courses = ref.watch(provider);
     final cats = ref.watch(categoriesProvider).value ?? const <String>[];
     return Scaffold(
       appBar: AppBar(title: const Text('Explore')),
-      body: Column(children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-          child: TextField(
-            controller: _ctrl,
-            textInputAction: TextInputAction.search,
-            decoration: const InputDecoration(
-                labelText: 'Search courses', prefixIcon: Icon(Icons.search)),
-            onSubmitted: (v) => setState(() => _q = CourseQuery(
-                search: v.trim(),
-                // the server ignores the category while a search is active
-                category: v.trim().isEmpty ? _q.category : null)),
-          ),
-        ),
-        if (cats.isNotEmpty)
-          SizedBox(
-            height: 48,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              children: [
-                for (final c in cats)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: FilterChip(
-                      label: Text(c),
-                      selected: _q.category == c,
-                      onSelected: (on) => setState(() => _q =
-                          CourseQuery(search: _q.search, category: on ? c : null)),
-                    ),
-                  ),
-              ],
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: TextField(
+              controller: _ctrl,
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                labelText: 'Search courses',
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: _ctrl.text.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'Clear search',
+                        icon: const Icon(Icons.close),
+                        onPressed: () {
+                          _ctrl.clear();
+                          _set(CourseQuery(category: _q.category));
+                        },
+                      ),
+              ),
+              onChanged: (_) => setState(() {}),
+              onSubmitted: (v) => _set(
+                CourseQuery(
+                  search: v.trim(),
+                  // the server ignores the category while a search is active
+                  category: v.trim().isEmpty ? _q.category : null,
+                ),
+              ),
             ),
           ),
-        Expanded(
-          child: courses.when(
-            data: (l) => l.isEmpty
-                ? const Center(child: Text('No courses match your search.'))
-                : ListView.separated(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: l.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
-                    itemBuilder: (_, i) => CourseCard(l[i],
-                        onTap: () => context.push('/course/${l[i].key}')),
-                  ),
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) =>
-                ErrorView(e, onRetry: () => ref.invalidate(coursesProvider)),
+          if (cats.isNotEmpty)
+            SizedBox(
+              height: 52,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                children: [
+                  for (final c in cats)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: FilterChip(
+                        label: Text(c),
+                        selected: _q.category == c,
+                        onSelected: (on) {
+                          _ctrl.clear();
+                          _set(CourseQuery(category: on ? c : null));
+                        },
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          Expanded(
+            child: courses.when(
+              loading: () => const SkeletonList(),
+              error: (e, _) =>
+                  ErrorState(e, onRetry: () => ref.invalidate(provider)),
+              data: (page) => PagedListView<Course>(
+                state: page,
+                onRefresh: () async {
+                  ref.invalidate(provider);
+                  await ref.read(provider.future);
+                },
+                onLoadMore: () => ref.read(provider.notifier).loadMore(),
+                itemBuilder: (context, c) => CourseCard(
+                  c,
+                  onTap: () => context.push('/course/${c.key}'),
+                ),
+                empty: EmptyState(
+                  icon: Icons.search_off,
+                  message: 'No courses match your search.',
+                  actionLabel: 'Clear search',
+                  onAction: () {
+                    _ctrl.clear();
+                    _set(const CourseQuery());
+                  },
+                ),
+              ),
+            ),
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }
@@ -180,7 +236,7 @@ class _DetailState extends ConsumerState<CourseDetailScreen> {
   Future<void> _act(Course c) async {
     final user = ref.read(authProvider).value;
     if (user == null) {
-      context.push('/login');
+      goToLogin(context);
       return;
     }
     setState(() => _busy = true);
@@ -195,10 +251,11 @@ class _DetailState extends ConsumerState<CourseDetailScreen> {
           await pay.redeemCoupon(code, c.id);
         } else {
           await CheckoutService(pay).payForCourse(
-              courseId: c.id,
-              coupon: code,
-              email: user.email,
-              name: user.fullName);
+            courseId: c.id,
+            coupon: code,
+            email: user.email,
+            name: user.fullName,
+          );
         }
       }
       ref.invalidate(enrollmentProvider(c.id));
@@ -218,65 +275,82 @@ class _DetailState extends ConsumerState<CourseDetailScreen> {
     return Scaffold(
       appBar: AppBar(),
       body: course.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => ErrorView(e,
-            onRetry: () => ref.invalidate(courseProvider(widget.keyOrId))),
+        loading: () => const SkeletonList(count: 3, height: 140),
+        error: (e, _) => ErrorState(
+          e,
+          onRetry: () => ref.invalidate(courseProvider(widget.keyOrId)),
+        ),
         data: (c) {
           // GET /enrollments/courses/{id}: 404 means not enrolled. (Asking the
           // list instead would miss courses beyond the first page.)
           final enrolled =
               ref.watch(enrollmentProvider(c.id)).value?.hasAccess ?? false;
           final modules = ref.watch(modulesProvider(c.id)).value ?? const [];
-          return ListView(padding: const EdgeInsets.all(16), children: [
-            if (c.thumbnailUrl != null)
-              ClipRRect(
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              if (c.thumbnailUrl != null)
+                ClipRRect(
                   borderRadius: BorderRadius.circular(14),
-                  child: Image.network(c.thumbnailUrl!,
-                      height: 180,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => const SizedBox())),
-            const SizedBox(height: 16),
-            Text(c.title, style: Theme.of(context).textTheme.headlineSmall),
-            const SizedBox(height: 6),
-            Text([
-              if (c.instructorName != null) c.instructorName!,
-              if (c.difficultyLevel != null) c.difficultyLevel!,
-              if (c.estimatedDurationMinutes != null)
-                '${c.estimatedDurationMinutes} min',
-            ].join(' · ')),
-            const SizedBox(height: 12),
-            if (c.shortDescription ?? c.description case final d?) Text(d),
-            const SizedBox(height: 16),
-            if (modules.isNotEmpty) ...[
-              Text('Modules', style: Theme.of(context).textTheme.titleMedium),
-              for (var i = 0; i < modules.length; i++)
-                ListTile(
+                  child: Image.network(
+                    c.thumbnailUrl!,
+                    height: 180,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => const SizedBox(),
+                  ),
+                ),
+              const SizedBox(height: 16),
+              Text(c.title, style: Theme.of(context).textTheme.headlineSmall),
+              const SizedBox(height: 6),
+              Text(
+                [
+                  if (c.instructorName != null) c.instructorName!,
+                  if (c.difficultyLevel != null) c.difficultyLevel!,
+                  if (c.estimatedDurationMinutes != null)
+                    '${c.estimatedDurationMinutes} min',
+                ].join(' · '),
+              ),
+              const SizedBox(height: 12),
+              if (c.shortDescription ?? c.description case final d?) Text(d),
+              const SizedBox(height: 16),
+              if (modules.isNotEmpty) ...[
+                Text('Modules', style: Theme.of(context).textTheme.titleMedium),
+                for (var i = 0; i < modules.length; i++)
+                  ListTile(
                     dense: true,
                     leading: Text('${i + 1}'),
-                    title: Text(modules[i].title)),
-              const SizedBox(height: 16),
-            ],
-            if (enrolled)
-              FilledButton(
+                    title: Text(modules[i].title),
+                  ),
+                const SizedBox(height: 16),
+              ],
+              if (enrolled)
+                FilledButton(
                   onPressed: () => context.push('/course/${c.id}/learn'),
-                  child: const Text('Go to course'))
-            else ...[
-              if (!c.free)
-                TextField(
+                  child: const Text('Go to course'),
+                )
+              else ...[
+                if (!c.free)
+                  TextField(
                     controller: _coupon,
-                    decoration: const InputDecoration(labelText: 'Coupon code (optional)')),
-              const SizedBox(height: 12),
-              FilledButton(
-                onPressed: _busy ? null : () => _act(c),
-                child: Text(_busy
-                    ? 'Please wait…'
-                    : c.free
+                    decoration: const InputDecoration(
+                      labelText: 'Coupon code (optional)',
+                    ),
+                  ),
+                const SizedBox(height: 12),
+                FilledButton(
+                  onPressed: _busy ? null : () => _act(c),
+                  child: Text(
+                    _busy
+                        ? 'Please wait…'
+                        : c.free
                         ? 'Enrol for free'
-                        : 'Buy for ₹${c.effectivePrice}'),
-              ),
+                        : 'Buy for ₹${c.effectivePrice}',
+                  ),
+                ),
+              ],
             ],
-          ]);
+          );
         },
       ),
     );
@@ -290,23 +364,35 @@ class MyLearningScreen extends ConsumerWidget {
     final user = ref.watch(authProvider).value;
     if (user == null) {
       return Scaffold(
-          appBar: AppBar(title: const Text('My learning')),
-          body: SignInPrompt(
-              message: 'Sign in to see your courses and progress.',
-              onSignIn: () => context.push('/login')));
+        appBar: AppBar(title: const Text('My learning')),
+        body: SignInPrompt(
+          message: 'Sign in to see your courses and progress.',
+          onSignIn: () => goToLogin(context),
+        ),
+      );
     }
     final list = ref.watch(myEnrollmentsProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('My learning')),
       body: list.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const SkeletonList(height: 72),
         error: (e, _) =>
-            ErrorView(e, onRetry: () => ref.invalidate(myEnrollmentsProvider)),
-        data: (l) => l.isEmpty
-            ? const Center(child: Text('You have not enrolled in a course yet.'))
-            : ListView(
-                padding: const EdgeInsets.all(16),
-                children: [for (final e in l) _EnrollmentTile(e)]),
+            ErrorState(e, onRetry: () => ref.invalidate(myEnrollmentsProvider)),
+        data: (page) => PagedListView<Enrollment>(
+          state: page,
+          onRefresh: () async {
+            ref.invalidate(myEnrollmentsProvider);
+            await ref.read(myEnrollmentsProvider.future);
+          },
+          onLoadMore: () => ref.read(myEnrollmentsProvider.notifier).loadMore(),
+          itemBuilder: (_, e) => _EnrollmentTile(e),
+          empty: EmptyState(
+            icon: Icons.school_outlined,
+            message: 'You have not enrolled in a course yet.',
+            actionLabel: 'Browse courses',
+            onAction: () => context.go('/explore'),
+          ),
+        ),
       ),
     );
   }

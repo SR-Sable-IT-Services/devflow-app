@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/paging.dart';
 import '../../core/providers.dart';
 import '../auth/auth_controller.dart';
 import 'notification_models.dart';
@@ -9,11 +10,10 @@ class NotificationRepository {
   NotificationRepository(this._api);
   final ApiClient _api;
 
-  Future<List<AppNotification>> list({int page = 0, int size = 30}) async =>
-      asObjectList(await _api
-              .get('/notifications', query: {'page': page, 'size': size}))
-          .map(AppNotification.fromJson)
-          .toList();
+  Future<PageResult<AppNotification>> page(int page) async => parsePage(
+    await _api.get('/notifications', query: {'page': page, 'size': 20}),
+    AppNotification.fromJson,
+  );
 
   Future<int> unreadCount() async =>
       parseUnreadCount(await _api.get('/notifications/unread-count'));
@@ -23,7 +23,8 @@ class NotificationRepository {
 }
 
 final notificationRepositoryProvider = Provider<NotificationRepository>(
-    (ref) => NotificationRepository(ref.watch(apiClientProvider)));
+  (ref) => NotificationRepository(ref.watch(apiClientProvider)),
+);
 
 /// 0 while signed out. Invalidate to refresh (the shell does so on app resume
 /// and every few minutes: the socket is cookie-only, so no live push yet).
@@ -36,6 +37,13 @@ final unreadCountProvider = FutureProvider<int>((ref) async {
   }
 });
 
-final notificationsProvider = FutureProvider<List<AppNotification>>((ref) {
-  return ref.watch(notificationRepositoryProvider).list();
-});
+class NotificationsPaged extends PagedNotifier<AppNotification> {
+  @override
+  Future<PageResult<AppNotification>> fetchPage(int page) =>
+      ref.read(notificationRepositoryProvider).page(page);
+}
+
+final notificationsProvider =
+    AsyncNotifierProvider<NotificationsPaged, PagedState<AppNotification>>(
+      NotificationsPaged.new,
+    );

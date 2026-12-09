@@ -13,21 +13,22 @@ class AppNotification {
   final DateTime? createdAt;
 
   AppNotification copyWith({bool? isRead}) => AppNotification(
-      id: id,
-      title: title,
-      message: message,
-      isRead: isRead ?? this.isRead,
-      actionUrl: actionUrl,
-      createdAt: createdAt);
+    id: id,
+    title: title,
+    message: message,
+    isRead: isRead ?? this.isRead,
+    actionUrl: actionUrl,
+    createdAt: createdAt,
+  );
 
   factory AppNotification.fromJson(Map<String, dynamic> j) => AppNotification(
-        id: j['id'] as String,
-        title: (j['title'] as String?) ?? '',
-        message: (j['message'] as String?) ?? '',
-        isRead: j['isRead'] == true || j['read'] == true,
-        actionUrl: j['actionUrl'] as String?,
-        createdAt: DateTime.tryParse('${j['createdAt']}'),
-      );
+    id: j['id'] as String,
+    title: (j['title'] as String?) ?? '',
+    message: (j['message'] as String?) ?? '',
+    isRead: j['isRead'] == true || j['read'] == true,
+    actionUrl: j['actionUrl'] as String?,
+    createdAt: DateTime.tryParse('${j['createdAt']}'),
+  );
 }
 
 /// `GET /notifications/unread-count` may return a bare number or an object.
@@ -48,11 +49,14 @@ String? routeForActionUrl(String? url) {
   final uri = Uri.tryParse(url);
   if (uri != null && uri.hasScheme) path = uri.path;
   path = path.split('?').first;
-  if (path.length > 1 && path.endsWith('/')) path = path.substring(0, path.length - 1);
+  if (path.length > 1 && path.endsWith('/')) {
+    path = path.substring(0, path.length - 1);
+  }
 
   final lesson = RegExp(r'^/courses/[^/]+/lessons/([^/]+)$').firstMatch(path);
   if (lesson != null) return '/lesson/${lesson.group(1)}';
-  final course = RegExp(r'^/(?:courses|dashboard/courses)/([^/]+)$').firstMatch(path);
+  final course = RegExp(r'^/(?:courses|dashboard/courses)/([^/]+)$')
+      .firstMatch(path);
   if (course != null) return '/course/${course.group(1)}';
 
   switch (path) {

@@ -24,8 +24,22 @@ void main() {
   });
 
   test('asObjectList accepts page objects and bare arrays', () {
-    expect(asObjectList({'content': [{'a': 1}], 'page': 0}), hasLength(1));
-    expect(asObjectList([{'a': 1}, {'a': 2}]), hasLength(2));
+    expect(
+      asObjectList({
+        'content': [
+          {'a': 1},
+        ],
+        'page': 0,
+      }),
+      hasLength(1),
+    );
+    expect(
+      asObjectList([
+        {'a': 1},
+        {'a': 2},
+      ]),
+      hasLength(2),
+    );
     expect(asObjectList(null), isEmpty);
   });
 }

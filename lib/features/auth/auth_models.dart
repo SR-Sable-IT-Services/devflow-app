@@ -14,11 +14,11 @@ class AuthUser {
   String get fullName => '$firstName $lastName'.trim();
 
   factory AuthUser.fromJson(Map<String, dynamic> j) => AuthUser(
-        id: j['id'] as String,
-        email: (j['email'] as String?) ?? '',
-        firstName: (j['firstName'] as String?) ?? '',
-        lastName: (j['lastName'] as String?) ?? '',
-        role: (j['role'] as String?) ?? 'USER',
-        avatarUrl: j['avatarUrl'] as String?,
-      );
+    id: j['id'] as String,
+    email: (j['email'] as String?) ?? '',
+    firstName: (j['firstName'] as String?) ?? '',
+    lastName: (j['lastName'] as String?) ?? '',
+    role: (j['role'] as String?) ?? 'USER',
+    avatarUrl: j['avatarUrl'] as String?,
+  );
 }

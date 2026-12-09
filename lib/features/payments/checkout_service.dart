@@ -20,8 +20,10 @@ class CheckoutService {
     final order = await _payments.createOrder(courseId, coupon: coupon);
     final rp = Razorpay();
     final done = Completer<PaymentSuccessResponse>();
-    rp.on(Razorpay.EVENT_PAYMENT_SUCCESS,
-        (PaymentSuccessResponse r) => done.complete(r));
+    rp.on(
+      Razorpay.EVENT_PAYMENT_SUCCESS,
+      (PaymentSuccessResponse r) => done.complete(r),
+    );
     rp.on(Razorpay.EVENT_PAYMENT_ERROR, (PaymentFailureResponse r) {
       done.completeError(ApiException(r.message ?? 'Payment was cancelled.'));
     });

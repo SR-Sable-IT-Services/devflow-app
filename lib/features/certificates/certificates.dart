@@ -9,18 +9,26 @@ import 'package:share_plus/share_plus.dart';
 import '../../core/api/api_client.dart';
 import '../../core/config.dart';
 import '../../core/providers.dart';
+import '../../shared/states.dart';
 import '../../shared/widgets.dart';
+import '../../shared/nav.dart';
 import '../auth/auth_controller.dart';
 
 class Certificate {
-  const Certificate(this.number, this.courseTitle, this.issuedAt, [this.serverVerifyUrl]);
+  const Certificate(
+    this.number,
+    this.courseTitle,
+    this.issuedAt, [
+    this.serverVerifyUrl,
+  ]);
   final String number, courseTitle;
   final DateTime? issuedAt;
   final String? serverVerifyUrl;
 
   /// Public verification page. `pdfUrl` from the API is an internal server
   /// path and is never used.
-  String get verifyUrl => serverVerifyUrl ?? '${AppConfig.siteUrl}/verify/$number';
+  String get verifyUrl =>
+      serverVerifyUrl ?? '${AppConfig.siteUrl}/verify/$number';
 
   factory Certificate.fromJson(Map<String, dynamic> j) {
     String pick(List<String> keys, String fallback) {
@@ -52,8 +60,10 @@ class CertificateRepository {
 
   /// Downloads the PDF into the temp folder and returns the file.
   Future<File> download(String number) async {
-    final bytes = await _api.getBytes('/certificates/$number',
-        expectContentType: 'application/pdf');
+    final bytes = await _api.getBytes(
+      '/certificates/$number',
+      expectContentType: 'application/pdf',
+    );
     final dir = await getTemporaryDirectory();
     final safe = number.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
     return File('${dir.path}/certificate-$safe.pdf').writeAsBytes(bytes);
@@ -61,10 +71,12 @@ class CertificateRepository {
 }
 
 final certificateRepositoryProvider = Provider<CertificateRepository>(
-    (ref) => CertificateRepository(ref.watch(apiClientProvider)));
+  (ref) => CertificateRepository(ref.watch(apiClientProvider)),
+);
 
 final certificatesProvider = FutureProvider<List<Certificate>>(
-    (ref) => ref.watch(certificateRepositoryProvider).mine());
+  (ref) => ref.watch(certificateRepositoryProvider).mine(),
+);
 
 class CertificatesScreen extends ConsumerStatefulWidget {
   const CertificatesScreen({super.key});
@@ -78,11 +90,16 @@ class _CertsState extends ConsumerState<CertificatesScreen> {
   Future<void> _share(Certificate c) async {
     setState(() => _busy = c.number);
     try {
-      final f = await ref.read(certificateRepositoryProvider).download(c.number);
-      await SharePlus.instance.share(ShareParams(
+      final f = await ref
+          .read(certificateRepositoryProvider)
+          .download(c.number);
+      await SharePlus.instance.share(
+        ShareParams(
           files: [XFile(f.path, mimeType: 'application/pdf')],
           subject: c.courseTitle,
-          text: 'Verify: ${c.verifyUrl}'));
+          text: 'Verify: ${c.verifyUrl}',
+        ),
+      );
     } catch (e) {
       if (mounted) showMessage(context, errorText(e));
     } finally {
@@ -94,45 +111,62 @@ class _CertsState extends ConsumerState<CertificatesScreen> {
   Widget build(BuildContext context) {
     if (ref.watch(authProvider).value == null) {
       return Scaffold(
-          appBar: AppBar(title: const Text('Certificates')),
-          body: SignInPrompt(
-              message: 'Sign in to see your certificates.',
-              onSignIn: () => context.push('/login')));
+        appBar: AppBar(title: const Text('Certificates')),
+        body: SignInPrompt(
+          message: 'Sign in to see your certificates.',
+          onSignIn: () => goToLogin(context),
+        ),
+      );
     }
     final list = ref.watch(certificatesProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Certificates')),
       body: list.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const SkeletonList(height: 72),
         error: (e, _) =>
-            ErrorView(e, onRetry: () => ref.invalidate(certificatesProvider)),
+            ErrorState(e, onRetry: () => ref.invalidate(certificatesProvider)),
         data: (l) => l.isEmpty
-            ? const Center(
-                child: Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Text(
-                        'Finish a course to earn your first certificate.',
-                        textAlign: TextAlign.center)))
-            : ListView(padding: const EdgeInsets.all(16), children: [
-                for (final c in l)
-                  Card(
-                    child: ListTile(
-                      leading: const Icon(Icons.workspace_premium_outlined),
-                      title: Text(c.courseTitle),
-                      subtitle: Text(c.issuedAt == null
-                          ? c.number
-                          : '${c.number} · ${c.issuedAt!.toIso8601String().substring(0, 10)}'),
-                      trailing: _busy == c.number
-                          ? const SizedBox.square(
-                              dimension: 24,
-                              child: CircularProgressIndicator(strokeWidth: 2))
-                          : IconButton(
-                              tooltip: 'Download or share PDF',
-                              icon: const Icon(Icons.ios_share),
-                              onPressed: () => _share(c)),
-                    ),
-                  ),
-              ]),
+            ? EmptyState(
+                icon: Icons.workspace_premium_outlined,
+                message: 'Finish a course to earn your first certificate.',
+                actionLabel: 'Browse courses',
+                onAction: () => context.go('/explore'),
+              )
+            : RefreshIndicator(
+                onRefresh: () async {
+                  ref.invalidate(certificatesProvider);
+                  await ref.read(certificatesProvider.future);
+                },
+                child: ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    for (final c in l)
+                      Card(
+                        child: ListTile(
+                          leading: const Icon(Icons.workspace_premium_outlined),
+                          title: Text(c.courseTitle),
+                          subtitle: Text(
+                            c.issuedAt == null
+                                ? c.number
+                                : '${c.number} · ${c.issuedAt!.toIso8601String().substring(0, 10)}',
+                          ),
+                          trailing: _busy == c.number
+                              ? const SizedBox.square(
+                                  dimension: 24,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : IconButton(
+                                  tooltip: 'Download or share PDF',
+                                  icon: const Icon(Icons.ios_share),
+                                  onPressed: () => _share(c),
+                                ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
       ),
     );
   }

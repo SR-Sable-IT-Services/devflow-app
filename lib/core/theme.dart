@@ -8,12 +8,14 @@ class DfFonts {
   static const displayFamily = 'BricolageGrotesque';
   static const mono = 'JetBrainsMono';
 
-  static TextStyle display(TextStyle? base, {FontWeight weight = FontWeight.w700}) =>
-      (base ?? const TextStyle()).copyWith(
-        fontFamily: displayFamily,
-        fontWeight: weight,
-        fontVariations: [FontVariation('wght', weight.value.toDouble())],
-      );
+  static TextStyle display(
+    TextStyle? base, {
+    FontWeight weight = FontWeight.w700,
+  }) => (base ?? const TextStyle()).copyWith(
+    fontFamily: displayFamily,
+    fontWeight: weight,
+    fontVariations: [FontVariation('wght', weight.value.toDouble())],
+  );
 }
 
 /// "Midnight Developer" tokens from the web app (variables.css).
@@ -31,17 +33,21 @@ class DfColors {
 
 ThemeData buildTheme(Brightness b) {
   final dark = b == Brightness.dark;
-  final scheme = ColorScheme.fromSeed(
-    seedColor: dark ? DfColors.primaryDark : DfColors.primaryLight,
-    brightness: b,
-  ).copyWith(
-    primary: dark ? DfColors.primaryDark : DfColors.primaryLight,
-    secondary: dark ? DfColors.accentDark : DfColors.accentLight,
-    surface: dark ? DfColors.surfaceDark : DfColors.surfaceLight,
-    onSurface: dark ? DfColors.inkDark : DfColors.inkLight,
-  );
+  final scheme =
+      ColorScheme.fromSeed(
+        seedColor: dark ? DfColors.primaryDark : DfColors.primaryLight,
+        brightness: b,
+      ).copyWith(
+        primary: dark ? DfColors.primaryDark : DfColors.primaryLight,
+        secondary: dark ? DfColors.accentDark : DfColors.accentLight,
+        surface: dark ? DfColors.surfaceDark : DfColors.surfaceLight,
+        onSurface: dark ? DfColors.inkDark : DfColors.inkLight,
+      );
   final base = ThemeData(
-      colorScheme: scheme, useMaterial3: true, fontFamily: DfFonts.body);
+    colorScheme: scheme,
+    useMaterial3: true,
+    fontFamily: DfFonts.body,
+  );
   final text = base.textTheme.copyWith(
     headlineLarge: DfFonts.display(base.textTheme.headlineLarge),
     headlineMedium: DfFonts.display(base.textTheme.headlineMedium),
@@ -51,12 +57,19 @@ ThemeData buildTheme(Brightness b) {
   );
   return base.copyWith(
     textTheme: text,
-    scaffoldBackgroundColor: dark ? const Color(0xFF0B1020) : const Color(0xFFF7F8FC),
+    scaffoldBackgroundColor: dark
+        ? const Color(0xFF0B1020)
+        : const Color(0xFFF7F8FC),
     appBarTheme: AppBarTheme(
       backgroundColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
-      titleTextStyle: text.titleLarge?.copyWith(color: scheme.onSurface),
+      // Explicit size: the theme's text styles carry no sizes until Material
+      // resolves them, and an AppBar title without one falls back to 14px.
+      titleTextStyle: DfFonts.display(
+        TextStyle(fontSize: 22, color: scheme.onSurface),
+        weight: FontWeight.w700,
+      ),
     ),
     cardTheme: CardThemeData(
       elevation: 0,
