@@ -233,7 +233,9 @@ class _DetailState extends ConsumerState<CourseDetailScreen> {
               const SizedBox(height: 16),
             ],
             if (enrolled)
-              const Chip(label: Text('You are enrolled'))
+              FilledButton(
+                  onPressed: () => context.push('/course/${c.id}/learn'),
+                  child: const Text('Go to course'))
             else ...[
               if (!c.free)
                 TextField(

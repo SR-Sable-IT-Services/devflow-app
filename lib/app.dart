@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/theme.dart';
 import 'features/auth/auth_screens.dart';
 import 'features/courses/course_screens.dart';
+import 'features/learning/player_screens.dart';
 import 'features/profile/profile_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) => GoRouter(
@@ -44,6 +45,13 @@ final routerProvider = Provider<GoRouter>((ref) => GoRouter(
         GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
         GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
         GoRoute(path: '/forgot', builder: (_, _) => const ForgotPasswordScreen()),
+        GoRoute(
+            path: '/course/:id/learn',
+            builder: (_, s) => OutlineScreen(s.pathParameters['id']!)),
+        GoRoute(
+            path: '/lesson/:id',
+            builder: (_, s) => LessonScreen(s.pathParameters['id']!,
+                courseId: s.uri.queryParameters['course'])),
         GoRoute(
             path: '/course/:key',
             builder: (_, s) => CourseDetailScreen(s.pathParameters['key']!)),
