@@ -37,7 +37,9 @@ final routerProvider = Provider<GoRouter>(
     redirect: (context, state) {
       final path = state.uri.path;
       // First launch only; deep links and other routes are never intercepted.
+      // Skipped when already signed in (they obviously know the app).
       if (path == '/' &&
+          ref.read(authProvider).value == null &&
           !(ref.read(sharedPrefsProvider).getBool(onboardedKey) ?? false)) {
         return '/welcome';
       }

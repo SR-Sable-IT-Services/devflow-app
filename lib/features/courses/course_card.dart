@@ -34,13 +34,24 @@ class CourseCard extends StatelessWidget {
                 width: 108,
                 height: 96,
                 child: course.thumbnailUrl == null
-                    ? const ColoredBox(color: Color(0x1A6D28D9))
+                    ? ColoredBox(
+                        color: const Color(0x1A6D28D9),
+                        child: Icon(
+                          Icons.school_outlined,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                      )
                     : Image.network(
                         course.thumbnailUrl!,
                         fit: BoxFit.cover,
                         excludeFromSemantics: true,
-                        errorBuilder: (_, _, _) =>
-                            const ColoredBox(color: Color(0x1A6D28D9)),
+                        errorBuilder: (_, _, _) => ColoredBox(
+                          color: const Color(0x1A6D28D9),
+                          child: Icon(
+                            Icons.school_outlined,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                        ),
                       ),
               ),
               Expanded(

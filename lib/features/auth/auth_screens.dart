@@ -65,6 +65,7 @@ class _LoginState extends ConsumerState<LoginScreen> {
                 controller: _email0,
                 decoration: InputDecoration(labelText: l.email),
                 keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.email],
                 validator: (v) => Validators.email(v, l),
                 autovalidateMode: AutovalidateMode.onUnfocus,
@@ -75,6 +76,12 @@ class _LoginState extends ConsumerState<LoginScreen> {
                 decoration: InputDecoration(labelText: l.password),
                 obscureText: true,
                 autofillHints: const [AutofillHints.password],
+                textInputAction: TextInputAction.done,
+                onFieldSubmitted: (_) {
+                  if (!_busy && _form.currentState!.validate()) {
+                    _run(() => auth.login(_email0.text, _pass.text));
+                  }
+                },
                 validator: (v) => Validators.required(v, l.passwordRequired),
               ),
               const SizedBox(height: 20),
@@ -191,6 +198,10 @@ class _RegisterState extends ConsumerState<RegisterScreen> {
                 controller: _pass,
                 decoration: InputDecoration(labelText: l.password),
                 obscureText: true,
+                textInputAction: TextInputAction.done,
+                onFieldSubmitted: (_) {
+                  if (!_busy) _submit();
+                },
                 validator: (v) =>
                     (v == null || v.length < 8) ? l.minChars(8) : null,
               ),

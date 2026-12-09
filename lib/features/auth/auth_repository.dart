@@ -1,5 +1,5 @@
-import 'dart:io' show Platform;
-
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
@@ -89,7 +89,9 @@ class AuthRepository {
     return _saveSession(d as Map<String, dynamic>);
   }
 
-  static bool get appleSignInAvailable => Platform.isIOS || Platform.isMacOS;
+  static bool get appleSignInAvailable =>
+      defaultTargetPlatform == TargetPlatform.iOS ||
+      defaultTargetPlatform == TargetPlatform.macOS;
 
   Future<AuthUser?> restore() async {
     if (await _tokens.read() == null) return null;
