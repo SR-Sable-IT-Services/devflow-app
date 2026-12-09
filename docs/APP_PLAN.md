@@ -216,7 +216,8 @@ _Blocked on contract request 2 (sections 15, 17): quiz score, gamification, revi
 
 ### M5. Social sign-in and release hardening (about 1 to 2 weeks; needs B5, B1, B3)
 - [ ] Google and Apple sign-in end to end (client ids, SHA-1/SHA-256, entitlements).
-- [ ] Forced-update and maintenance screens from `GET /app/config`.
+- [x] Forced-update and maintenance screens from `GET /app/config` (client done; any failure
+      means no gate, so it is safe before B3 ships). Spec: `BACKEND_API_REQUIREMENTS.md`.
 - [ ] Crash reporting (Crashlytics), analytics events for funnel steps.
 - [ ] Deep links verified (B4): course, lesson and reset-password links open the app.
 - [ ] Privacy policy URL, data-safety form and Apple privacy labels.

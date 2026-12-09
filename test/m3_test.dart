@@ -158,4 +158,58 @@ void main() {
       'Flutter Basics\nhttps://devflowacademy.com/courses/flutter-basics',
     );
   });
+
+  group('paid course button follows the remote flag', () {
+    Future<void> pump(WidgetTester t, {required bool inApp}) async {
+      final a = FakeAdapter((o) {
+        if (o.path.endsWith('/app/config')) {
+          return json200({
+            'flags': {'razorpayInApp': inApp},
+          });
+        }
+        return json200({
+          'id': '1',
+          'title': 'Paid',
+          'slug': 'paid',
+          'price': 999,
+        });
+      });
+      final c = await _container({onboardedKey: true}, a);
+      await t.pumpWidget(
+        UncontrolledProviderScope(
+          container: c,
+          child: MaterialApp.router(
+            routerConfig: GoRouter(
+              routes: [
+                GoRoute(
+                  path: '/',
+                  builder: (_, _) => const CourseDetailScreen('paid'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+    }
+
+    testWidgets('flag off: no payment UI, only a link to the website', (
+      t,
+    ) async {
+      await pump(t, inApp: false);
+      expect(find.text('Buy on the website'), findsOneWidget);
+      expect(find.textContaining('Buy for'), findsNothing);
+      expect(find.text('Coupon code (optional)'), findsNothing);
+      await _end(t);
+    });
+
+    testWidgets('flag on (or endpoint missing): normal in-app purchase', (
+      t,
+    ) async {
+      await pump(t, inApp: true);
+      expect(find.textContaining('Buy for'), findsOneWidget);
+      expect(find.text('Buy on the website'), findsNothing);
+      await _end(t);
+    });
+  });
 }

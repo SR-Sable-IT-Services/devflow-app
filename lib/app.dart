@@ -17,6 +17,7 @@ import 'features/auth/auth_screens.dart';
 import 'features/courses/course_screens.dart';
 import 'features/learning/player_screens.dart';
 import 'features/profile/account_screens.dart';
+import 'features/config/remote_config.dart';
 import 'features/learning/course_complete_screen.dart';
 import 'features/onboarding/welcome_screen.dart';
 import 'features/profile/profile_screen.dart';
@@ -142,13 +143,17 @@ class DevFlowApp extends ConsumerWidget {
     routerConfig: ref.watch(routerProvider),
     // A corner ribbon on non-production builds so nobody mistakes a dev
     // build for the real thing.
-    builder: (context, child) => AppConfig.isProd || child == null
-        ? child ?? const SizedBox.shrink()
-        : Banner(
-            message: AppConfig.env.toUpperCase(),
-            location: BannerLocation.topEnd,
-            child: child,
-          ),
+    builder: (context, child) {
+      if (child == null) return const SizedBox.shrink();
+      final gated = AppGate(child: child);
+      return AppConfig.isProd
+          ? gated
+          : Banner(
+              message: AppConfig.env.toUpperCase(),
+              location: BannerLocation.topEnd,
+              child: gated,
+            );
+    },
   );
 }
 

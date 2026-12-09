@@ -8,6 +8,8 @@ import '../../shared/sharing.dart';
 import '../../shared/states.dart';
 import '../../shared/widgets.dart';
 import '../auth/auth_controller.dart';
+import '../config/remote_config.dart';
+import '../learning/content_blocks.dart' show openExternal;
 import '../learning/learning_models.dart';
 import '../learning/learning_repository.dart';
 import '../payments/checkout_service.dart';
@@ -273,6 +275,8 @@ class _DetailState extends ConsumerState<CourseDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final course = ref.watch(courseProvider(widget.keyOrId));
+    final inAppPay =
+        ref.watch(remoteConfigProvider).value?.flag('razorpayInApp') ?? true;
     return Scaffold(
       appBar: AppBar(
         actions: [
@@ -341,6 +345,14 @@ class _DetailState extends ConsumerState<CourseDetailScreen> {
                 FilledButton(
                   onPressed: () => context.push('/course/${c.id}/learn'),
                   child: const Text('Go to course'),
+                )
+              else if (!c.free && !inAppPay)
+                // Switched off remotely (store-policy risk): no payment UI in
+                // the app, just a way to buy on the website.
+                OutlinedButton.icon(
+                  onPressed: () => openExternal(c.shareUrl),
+                  icon: const Icon(Icons.open_in_browser),
+                  label: const Text('Buy on the website'),
                 )
               else ...[
                 if (!c.free)
