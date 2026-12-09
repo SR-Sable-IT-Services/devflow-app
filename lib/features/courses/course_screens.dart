@@ -5,6 +5,7 @@ import '../../l10n/l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../shared/adaptive_grid.dart';
 import '../../shared/nav.dart';
 import '../../shared/paged_list.dart';
 import '../../shared/sharing.dart';
@@ -61,17 +62,16 @@ class HomeScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 8),
             featured.when(
-              data: (l) => Column(
-                children: [
-                  for (final c in l.take(8))
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: CourseCard(
+              data: (l) => LayoutBuilder(
+                builder: (context, box) => Column(
+                  children: gridRows([
+                    for (final c in l.take(8))
+                      CourseCard(
                         c,
                         onTap: () => context.push('/course/${c.key}'),
                       ),
-                    ),
-                ],
+                  ], columnsFor(box.maxWidth)),
+                ),
               ),
               loading: () =>
                   const SizedBox(height: 360, child: SkeletonList(count: 3)),
@@ -204,6 +204,7 @@ class _ExploreState extends ConsumerState<ExploreScreen> {
               error: (e, _) =>
                   ErrorState(e, onRetry: () => ref.invalidate(provider)),
               data: (page) => PagedListView<Course>(
+                adaptive: true,
                 state: page,
                 onRefresh: () async {
                   ref.invalidate(provider);
@@ -417,6 +418,7 @@ class MyLearningScreen extends ConsumerWidget {
         error: (e, _) =>
             ErrorState(e, onRetry: () => ref.invalidate(myEnrollmentsProvider)),
         data: (page) => PagedListView<Enrollment>(
+          adaptive: true,
           state: page,
           onRefresh: () async {
             ref.invalidate(myEnrollmentsProvider);

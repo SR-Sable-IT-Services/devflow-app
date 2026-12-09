@@ -262,8 +262,8 @@ Server-written messages and course content stay as received. Hindi text needs a 
 _Size: fonts 1.47 MB -> 0.34 MB, unused package removed, release script and budget tests added
 (`docs/APP_SIZE_AND_STARTUP.md`). Real APK size and cold start still need a device._
 
-_Tablet: side rail from 840 px wide, content capped at 1100 px (single-column lists; a card grid
-is still open). Run on a real tablet before release._
+_Tablet: side rail from 840 px wide, content capped at 1100 px, course lists in 1 / 2 / 3 columns
+(under 600 / 600+ / 960+ px of content). Run on a real tablet before release._
 
 _Accessibility pass done (automated): tap targets, labels and WCAG contrast are tested on the new
 screens in light and dark (`test/a11y_test.dart`). Still manual: TalkBack and VoiceOver on a device._
