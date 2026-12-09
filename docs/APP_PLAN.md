@@ -336,3 +336,28 @@ debug builds only.
 
 ### Contract request 2 (paste into the backend session)
 See `docs/BACKEND_CONTRACT_REQUEST_2.md`.
+
+---
+
+## Wrap-up (2026-12-09)
+
+**Done and verified here** (analyze clean, 180 tests pass): M0, the code for M1, M2, the
+unblocked parts of M3/M4/M5/M6, English + Hindi, tablet layouts, size and cold-start work,
+and a learner-loop flow test (`test/learner_flow_test.dart`). A test APK (arm64, debug-signed,
+production API) was built and handed over; no release keystore exists yet.
+
+**Not done, and why** (nothing here is ticked off):
+
+| Item | Waiting on |
+|---|---|
+| M3/M4 samples, topics, reviews, quiz score, gamification; all of M8 | Contract sections 15-24 (`BACKEND_CONTRACT_REQUEST_2.md`) |
+| Google/Apple sign-in, account deletion | Backend B5, B1 and store credentials |
+| Push notifications (M7) | Backend B6, B-N and Firebase files |
+| Crash reporting, analytics | Firebase project files |
+| Payments decision (M6) | Razorpay store-policy decision (R1), then a test-mode device run |
+| Launcher icon and splash from the brand logo | `logo-1024x1024.png`, then `tools/apply_branding.sh` |
+| Offline lessons (M9) | Backend B13 |
+| Device checks | TalkBack/VoiceOver, real size and cold start, Hindi native review |
+| Release signing | A release keystore |
+
+Backend work is documented only, in `BACKEND_API_REQUIREMENTS.md`; none was built here.
