@@ -102,6 +102,12 @@ class ProfileScreen extends ConsumerWidget {
           ),
           const Divider(),
           ListTile(
+            leading: const Icon(Icons.insights_outlined),
+            title: Text(context.l10n.dashboard),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/dashboard'),
+          ),
+          ListTile(
             leading: const Icon(Icons.edit_outlined),
             title: Text(context.l10n.editProfile),
             trailing: const Icon(Icons.chevron_right),

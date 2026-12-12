@@ -451,5 +451,16 @@
         "type": "String"
       }
     }
-  }
+  },
+  "sharePdf": "Share PDF",
+  "shareImage": "Share as image",
+  "addToLinkedIn": "Add to LinkedIn",
+  "openCertificate": "View certificate",
+  "dashboard": "Dashboard",
+  "statEnrolled": "Enrolled",
+  "statCertificates": "Certificates",
+  "overallProgress": "Overall progress",
+  "recentCertificates": "Recent certificates",
+  "viewAll": "View all",
+  "noActivityYet": "Enrol in a course to see your progress here."
 }

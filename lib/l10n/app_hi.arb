@@ -238,5 +238,16 @@
   "removeSaved": "सहेजे गए से हटाएँ",
   "noSavedCourses": "अभी कुछ सहेजा नहीं गया। किसी कोर्स पर बुकमार्क दबाएँ।",
   "savedOnDeviceNote": "केवल इसी डिवाइस पर सहेजा गया।",
-  "noneInTab": "यहाँ अभी कोई कोर्स नहीं।"
+  "noneInTab": "यहाँ अभी कोई कोर्स नहीं।",
+  "sharePdf": "PDF साझा करें",
+  "shareImage": "इमेज के रूप में साझा करें",
+  "addToLinkedIn": "LinkedIn में जोड़ें",
+  "openCertificate": "प्रमाणपत्र देखें",
+  "dashboard": "डैशबोर्ड",
+  "statEnrolled": "नामांकित",
+  "statCertificates": "प्रमाणपत्र",
+  "overallProgress": "कुल प्रगति",
+  "recentCertificates": "हाल के प्रमाणपत्र",
+  "viewAll": "सभी देखें",
+  "noActivityYet": "अपनी प्रगति देखने के लिए किसी कोर्स में नामांकन करें।"
 }

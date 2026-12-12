@@ -801,4 +801,37 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get noneInTab => 'No courses here yet.';
+
+  @override
+  String get sharePdf => 'Share PDF';
+
+  @override
+  String get shareImage => 'Share as image';
+
+  @override
+  String get addToLinkedIn => 'Add to LinkedIn';
+
+  @override
+  String get openCertificate => 'View certificate';
+
+  @override
+  String get dashboard => 'Dashboard';
+
+  @override
+  String get statEnrolled => 'Enrolled';
+
+  @override
+  String get statCertificates => 'Certificates';
+
+  @override
+  String get overallProgress => 'Overall progress';
+
+  @override
+  String get recentCertificates => 'Recent certificates';
+
+  @override
+  String get viewAll => 'View all';
+
+  @override
+  String get noActivityYet => 'Enrol in a course to see your progress here.';
 }

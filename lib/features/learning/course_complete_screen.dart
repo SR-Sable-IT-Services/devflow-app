@@ -57,7 +57,7 @@ class CourseCompleteScreen extends ConsumerWidget {
               const SizedBox(height: 24),
               if (cert != null) ...[
                 FilledButton(
-                  onPressed: () => context.go('/certificates'),
+                  onPressed: () => context.push('/certificate/${cert.number}'),
                   child: Text(context.l10n.viewCertificate),
                 ),
                 const SizedBox(height: 8),

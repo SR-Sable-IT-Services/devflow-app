@@ -11,8 +11,10 @@ import 'l10n/l10n.dart';
 import 'shared/layout.dart';
 import 'shared/nav.dart';
 import 'shared/validators.dart';
+import 'features/certificates/certificate_viewer.dart';
 import 'features/certificates/certificates.dart';
 import 'features/courses/saved_screen.dart';
+import 'features/dashboard/dashboard_screen.dart';
 import 'features/notifications/notification_models.dart';
 import 'features/notifications/notification_repository.dart';
 import 'features/notifications/notifications_screen.dart';
@@ -106,6 +108,11 @@ final routerProvider = Provider<GoRouter>(
           ),
         ],
       ),
+      GoRoute(
+        path: '/certificate/:number',
+        builder: (_, s) => CertificateViewerScreen(s.pathParameters['number']!),
+      ),
+      GoRoute(path: '/dashboard', builder: (_, _) => const DashboardScreen()),
       GoRoute(path: '/saved', builder: (_, _) => const SavedCoursesScreen()),
       GoRoute(
         path: '/certificates',

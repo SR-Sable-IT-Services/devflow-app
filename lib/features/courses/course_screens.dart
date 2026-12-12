@@ -41,6 +41,14 @@ class HomeScreen extends ConsumerWidget {
               ? context.l10n.appName
               : context.l10n.homeGreeting(user.firstName),
         ),
+        actions: [
+          if (user != null)
+            IconButton(
+              tooltip: context.l10n.dashboard,
+              icon: const Icon(Icons.insights_outlined),
+              onPressed: () => context.push('/dashboard'),
+            ),
+        ],
       ),
       body: RefreshIndicator(
         onRefresh: () async {

@@ -811,4 +811,38 @@ class AppL10nHi extends AppL10n {
 
   @override
   String get noneInTab => 'यहाँ अभी कोई कोर्स नहीं।';
+
+  @override
+  String get sharePdf => 'PDF साझा करें';
+
+  @override
+  String get shareImage => 'इमेज के रूप में साझा करें';
+
+  @override
+  String get addToLinkedIn => 'LinkedIn में जोड़ें';
+
+  @override
+  String get openCertificate => 'प्रमाणपत्र देखें';
+
+  @override
+  String get dashboard => 'डैशबोर्ड';
+
+  @override
+  String get statEnrolled => 'नामांकित';
+
+  @override
+  String get statCertificates => 'प्रमाणपत्र';
+
+  @override
+  String get overallProgress => 'कुल प्रगति';
+
+  @override
+  String get recentCertificates => 'हाल के प्रमाणपत्र';
+
+  @override
+  String get viewAll => 'सभी देखें';
+
+  @override
+  String get noActivityYet =>
+      'अपनी प्रगति देखने के लिए किसी कोर्स में नामांकन करें।';
 }

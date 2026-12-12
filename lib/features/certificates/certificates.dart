@@ -159,6 +159,7 @@ class _CertsState extends ConsumerState<CertificatesScreen> {
                       Card(
                         child: ListTile(
                           leading: const Icon(Icons.workspace_premium_outlined),
+                          onTap: () => context.push('/certificate/${c.number}'),
                           title: Text(c.courseTitle),
                           subtitle: Text(
                             c.issuedAt == null

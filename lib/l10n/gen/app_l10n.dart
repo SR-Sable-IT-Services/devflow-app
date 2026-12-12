@@ -1527,6 +1527,72 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'No courses here yet.'**
   String get noneInTab;
+
+  /// No description provided for @sharePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Share PDF'**
+  String get sharePdf;
+
+  /// No description provided for @shareImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Share as image'**
+  String get shareImage;
+
+  /// No description provided for @addToLinkedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to LinkedIn'**
+  String get addToLinkedIn;
+
+  /// No description provided for @openCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'View certificate'**
+  String get openCertificate;
+
+  /// No description provided for @dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get dashboard;
+
+  /// No description provided for @statEnrolled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enrolled'**
+  String get statEnrolled;
+
+  /// No description provided for @statCertificates.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificates'**
+  String get statCertificates;
+
+  /// No description provided for @overallProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Overall progress'**
+  String get overallProgress;
+
+  /// No description provided for @recentCertificates.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent certificates'**
+  String get recentCertificates;
+
+  /// No description provided for @viewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'View all'**
+  String get viewAll;
+
+  /// No description provided for @noActivityYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Enrol in a course to see your progress here.'**
+  String get noActivityYet;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {
