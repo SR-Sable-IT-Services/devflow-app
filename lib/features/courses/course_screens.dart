@@ -5,6 +5,7 @@ import '../../l10n/l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/paging.dart';
 import '../../shared/adaptive_grid.dart';
 import '../../shared/nav.dart';
 import '../../shared/paged_list.dart';
@@ -20,8 +21,11 @@ import '../payments/checkout_service.dart';
 import '../payments/payment_repository.dart';
 import '../payments/pending_payment.dart';
 import 'course_card.dart';
+import 'course_filter.dart';
+import 'course_filter_sheet.dart';
 import 'course_models.dart';
 import 'course_repository.dart';
+import 'saved_courses.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -134,9 +138,24 @@ class ExploreScreen extends ConsumerStatefulWidget {
 
 class _ExploreState extends ConsumerState<ExploreScreen> {
   CourseQuery _q = const CourseQuery();
+  CourseFilter _filter = const CourseFilter();
   final _ctrl = TextEditingController();
 
   void _set(CourseQuery q) => setState(() => _q = q);
+
+  /// The loaded pages with the on-device filter applied. When the filter
+  /// leaves nothing but more pages exist, fetch on so the user is not shown
+  /// an empty list that the next page would have filled.
+  PagedState<Course> _shown(PagedState<Course> page, VoidCallback loadMore) {
+    if (!_filter.isActive) return page;
+    final shown = page.copyWith(items: _filter.apply(page.items));
+    if (shown.items.isEmpty && !page.last && !page.loadingMore) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) loadMore();
+      });
+    }
+    return shown;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -144,7 +163,28 @@ class _ExploreState extends ConsumerState<ExploreScreen> {
     final courses = ref.watch(provider);
     final cats = ref.watch(categoriesProvider).value ?? const <String>[];
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.navExplore)),
+      appBar: AppBar(
+        title: Text(context.l10n.navExplore),
+        actions: [
+          IconButton(
+            tooltip: context.l10n.savedCourses,
+            icon: const Icon(Icons.bookmark_border),
+            onPressed: () => context.push('/saved'),
+          ),
+          IconButton(
+            tooltip: context.l10n.filterAndSort,
+            icon: Badge(
+              isLabelVisible: _filter.isActive,
+              label: Text('${_filter.activeCount}'),
+              child: const Icon(Icons.tune),
+            ),
+            onPressed: () async {
+              final f = await showCourseFilterSheet(context, _filter);
+              if (f != null && mounted) setState(() => _filter = f);
+            },
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Padding(
@@ -205,7 +245,10 @@ class _ExploreState extends ConsumerState<ExploreScreen> {
                   ErrorState(e, onRetry: () => ref.invalidate(provider)),
               data: (page) => PagedListView<Course>(
                 adaptive: true,
-                state: page,
+                state: _shown(
+                  page,
+                  () => ref.read(provider.notifier).loadMore(),
+                ),
                 onRefresh: () async {
                   ref.invalidate(provider);
                   await ref.read(provider.future);
@@ -221,6 +264,7 @@ class _ExploreState extends ConsumerState<ExploreScreen> {
                   actionLabel: context.l10n.clearSearch,
                   onAction: () {
                     _ctrl.clear();
+                    _filter = const CourseFilter();
                     _set(const CourseQuery());
                   },
                 ),
@@ -291,6 +335,19 @@ class _DetailState extends ConsumerState<CourseDetailScreen> {
     return Scaffold(
       appBar: AppBar(
         actions: [
+          if (course.value case final c?)
+            IconButton(
+              tooltip: ref.watch(savedCoursesProvider).any((s) => s.id == c.id)
+                  ? context.l10n.removeSaved
+                  : context.l10n.saveCourse,
+              icon: Icon(
+                ref.watch(savedCoursesProvider).any((s) => s.id == c.id)
+                    ? Icons.bookmark
+                    : Icons.bookmark_border,
+              ),
+              onPressed: () =>
+                  ref.read(savedCoursesProvider.notifier).toggle(c),
+            ),
           if (course.value case final c?)
             IconButton(
               tooltip: context.l10n.shareCourse,
@@ -432,6 +489,7 @@ class _DetailState extends ConsumerState<CourseDetailScreen> {
                   ),
                 ),
               ],
+              _RelatedCourses(c),
             ],
           );
         },
@@ -440,10 +498,62 @@ class _DetailState extends ConsumerState<CourseDetailScreen> {
   }
 }
 
-class MyLearningScreen extends ConsumerWidget {
-  const MyLearningScreen({super.key});
+/// Other courses in the same category (the server has no "related" endpoint,
+/// so this uses the category filter of the course list).
+class _RelatedCourses extends ConsumerWidget {
+  const _RelatedCourses(this.course);
+  final Course course;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final cat = course.category;
+    if (cat == null || cat.isEmpty) return const SizedBox.shrink();
+    final others = [
+      for (final c
+          in ref.watch(coursesProvider(CourseQuery(category: cat))).value ??
+              const <Course>[])
+        if (c.id != course.id) c,
+    ].take(3).toList();
+    if (others.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 28),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            context.l10n.moreInCategory(cat),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 8),
+          for (final c in others)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: CourseCard(
+                c,
+                onTap: () => context.push('/course/${c.key}'),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class MyLearningScreen extends ConsumerStatefulWidget {
+  const MyLearningScreen({super.key});
+  @override
+  ConsumerState<MyLearningScreen> createState() => _MyLearningState();
+}
+
+enum _LearnTab { all, inProgress, completed }
+
+class _MyLearningState extends ConsumerState<MyLearningScreen> {
+  _LearnTab _tab = _LearnTab.all;
+
+  bool _done(Enrollment e) =>
+      e.progress >= 100 || e.status.toUpperCase() == 'COMPLETED';
+
+  @override
+  Widget build(BuildContext context) {
     final user = ref.watch(authProvider).value;
     if (user == null) {
       return Scaffold(
@@ -461,22 +571,71 @@ class MyLearningScreen extends ConsumerWidget {
         loading: () => const SkeletonList(height: 72),
         error: (e, _) =>
             ErrorState(e, onRetry: () => ref.invalidate(myEnrollmentsProvider)),
-        data: (page) => PagedListView<Enrollment>(
-          adaptive: true,
-          state: page,
-          onRefresh: () async {
-            ref.invalidate(myEnrollmentsProvider);
-            await ref.read(myEnrollmentsProvider.future);
-          },
-          onLoadMore: () => ref.read(myEnrollmentsProvider.notifier).loadMore(),
-          itemBuilder: (_, e) => _EnrollmentTile(e),
-          empty: EmptyState(
-            icon: Icons.school_outlined,
-            message: context.l10n.notEnrolledYet,
-            actionLabel: context.l10n.browseCourses,
-            onAction: () => context.go('/explore'),
-          ),
-        ),
+        data: (page) {
+          final shown = switch (_tab) {
+            _LearnTab.all => page,
+            _LearnTab.inProgress => page.copyWith(
+              items: [
+                for (final e in page.items)
+                  if (!_done(e)) e,
+              ],
+            ),
+            _LearnTab.completed => page.copyWith(
+              items: [
+                for (final e in page.items)
+                  if (_done(e)) e,
+              ],
+            ),
+          };
+          // Nothing in this tab yet but more pages exist: keep loading.
+          if (shown.items.isEmpty && !page.last && !page.loadingMore) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) ref.read(myEnrollmentsProvider.notifier).loadMore();
+            });
+          }
+          final l = context.l10n;
+          return PagedListView<Enrollment>(
+            adaptive: true,
+            state: shown,
+            header: [
+              // Hidden until there is something to filter.
+              if (page.items.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final e in {
+                        _LearnTab.all: l.tabAll,
+                        _LearnTab.inProgress: l.tabInProgress,
+                        _LearnTab.completed: l.tabCompleted,
+                      }.entries)
+                        ChoiceChip(
+                          label: Text(e.value),
+                          selected: _tab == e.key,
+                          onSelected: (_) => setState(() => _tab = e.key),
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+            onRefresh: () async {
+              ref.invalidate(myEnrollmentsProvider);
+              await ref.read(myEnrollmentsProvider.future);
+            },
+            onLoadMore: () =>
+                ref.read(myEnrollmentsProvider.notifier).loadMore(),
+            itemBuilder: (_, e) => _EnrollmentTile(e),
+            empty: page.items.isEmpty
+                ? EmptyState(
+                    icon: Icons.school_outlined,
+                    message: l.notEnrolledYet,
+                    actionLabel: l.browseCourses,
+                    onAction: () => context.go('/explore'),
+                  )
+                : EmptyState(icon: Icons.school_outlined, message: l.noneInTab),
+          );
+        },
       ),
     );
   }

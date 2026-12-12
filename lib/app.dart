@@ -12,6 +12,7 @@ import 'shared/layout.dart';
 import 'shared/nav.dart';
 import 'shared/validators.dart';
 import 'features/certificates/certificates.dart';
+import 'features/courses/saved_screen.dart';
 import 'features/notifications/notification_models.dart';
 import 'features/notifications/notification_repository.dart';
 import 'features/notifications/notifications_screen.dart';
@@ -105,6 +106,7 @@ final routerProvider = Provider<GoRouter>(
           ),
         ],
       ),
+      GoRoute(path: '/saved', builder: (_, _) => const SavedCoursesScreen()),
       GoRoute(
         path: '/certificates',
         builder: (_, _) => const CertificatesScreen(),

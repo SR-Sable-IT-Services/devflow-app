@@ -727,4 +727,88 @@ class AppL10nHi extends AppL10n {
 
   @override
   String get backToAttempts => 'प्रयासों पर वापस';
+
+  @override
+  String get filterAndSort => 'फ़िल्टर और क्रम';
+
+  @override
+  String get priceLabel => 'मूल्य';
+
+  @override
+  String get priceAll => 'सभी';
+
+  @override
+  String get priceFree => 'मुफ़्त';
+
+  @override
+  String get pricePaid => 'सशुल्क';
+
+  @override
+  String get levelLabel => 'स्तर';
+
+  @override
+  String get levelBeginner => 'शुरुआती';
+
+  @override
+  String get levelIntermediate => 'मध्यम';
+
+  @override
+  String get levelAdvanced => 'उन्नत';
+
+  @override
+  String get sortLabel => 'क्रमबद्ध करें';
+
+  @override
+  String get sortNewest => 'नवीनतम';
+
+  @override
+  String get sortTopRated => 'सर्वोच्च रेटिंग';
+
+  @override
+  String get sortPopular => 'सबसे लोकप्रिय';
+
+  @override
+  String get sortPriceLow => 'मूल्य: कम से अधिक';
+
+  @override
+  String get sortPriceHigh => 'मूल्य: अधिक से कम';
+
+  @override
+  String get resetFilters => 'रीसेट';
+
+  @override
+  String get showResults => 'हो गया';
+
+  @override
+  String get tabAll => 'सभी';
+
+  @override
+  String get tabInProgress => 'जारी';
+
+  @override
+  String get tabCompleted => 'पूर्ण';
+
+  @override
+  String moreInCategory(String category) {
+    return '$category में और';
+  }
+
+  @override
+  String get savedCourses => 'सहेजे गए कोर्स';
+
+  @override
+  String get saveCourse => 'कोर्स सहेजें';
+
+  @override
+  String get removeSaved => 'सहेजे गए से हटाएँ';
+
+  @override
+  String get noSavedCourses =>
+      'अभी कुछ सहेजा नहीं गया। किसी कोर्स पर बुकमार्क दबाएँ।';
+
+  @override
+  String get savedOnDeviceNote => 'केवल इसी डिवाइस पर सहेजा गया।';
+
+  @override
+  String get noneInTab => 'यहाँ अभी कोई कोर्स नहीं।';
 }

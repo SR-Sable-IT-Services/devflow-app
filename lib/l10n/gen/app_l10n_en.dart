@@ -717,4 +717,88 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get backToAttempts => 'Back to attempts';
+
+  @override
+  String get filterAndSort => 'Filter and sort';
+
+  @override
+  String get priceLabel => 'Price';
+
+  @override
+  String get priceAll => 'All';
+
+  @override
+  String get priceFree => 'Free';
+
+  @override
+  String get pricePaid => 'Paid';
+
+  @override
+  String get levelLabel => 'Level';
+
+  @override
+  String get levelBeginner => 'Beginner';
+
+  @override
+  String get levelIntermediate => 'Intermediate';
+
+  @override
+  String get levelAdvanced => 'Advanced';
+
+  @override
+  String get sortLabel => 'Sort by';
+
+  @override
+  String get sortNewest => 'Newest';
+
+  @override
+  String get sortTopRated => 'Top rated';
+
+  @override
+  String get sortPopular => 'Most popular';
+
+  @override
+  String get sortPriceLow => 'Price: low to high';
+
+  @override
+  String get sortPriceHigh => 'Price: high to low';
+
+  @override
+  String get resetFilters => 'Reset';
+
+  @override
+  String get showResults => 'Done';
+
+  @override
+  String get tabAll => 'All';
+
+  @override
+  String get tabInProgress => 'In progress';
+
+  @override
+  String get tabCompleted => 'Completed';
+
+  @override
+  String moreInCategory(String category) {
+    return 'More in $category';
+  }
+
+  @override
+  String get savedCourses => 'Saved courses';
+
+  @override
+  String get saveCourse => 'Save course';
+
+  @override
+  String get removeSaved => 'Remove from saved';
+
+  @override
+  String get noSavedCourses =>
+      'Nothing saved yet. Tap the bookmark on a course to keep it here.';
+
+  @override
+  String get savedOnDeviceNote => 'Saved on this device only.';
+
+  @override
+  String get noneInTab => 'No courses here yet.';
 }

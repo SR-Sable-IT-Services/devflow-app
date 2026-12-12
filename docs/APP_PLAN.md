@@ -361,3 +361,15 @@ production API) was built and handed over; no release keystore exists yet.
 | Release signing | A release keystore |
 
 Backend work is documented only, in `BACKEND_API_REQUIREMENTS.md`; none was built here.
+
+## Added without new APIs (2026-12-12)
+
+Built only on documented endpoints (contract sections 1 to 11); everything else the web app
+offers still waits for contract request 2.
+
+- Explore: filter (free/paid, level) and sort (newest, top rated, most popular, price) applied
+  on the device to the loaded pages (the server only supports search and category).
+- My learning: All / In progress / Completed tabs.
+- Course page: "More in {category}" (same-category courses; there is no related-courses endpoint).
+- Saved courses: bookmark on the course page, list under Explore and Profile. Stored on this
+  device only (no server API), so it does not follow the learner to another phone.

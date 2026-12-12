@@ -1365,6 +1365,168 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Back to attempts'**
   String get backToAttempts;
+
+  /// No description provided for @filterAndSort.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter and sort'**
+  String get filterAndSort;
+
+  /// No description provided for @priceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get priceLabel;
+
+  /// No description provided for @priceAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get priceAll;
+
+  /// No description provided for @priceFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get priceFree;
+
+  /// No description provided for @pricePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get pricePaid;
+
+  /// No description provided for @levelLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get levelLabel;
+
+  /// No description provided for @levelBeginner.
+  ///
+  /// In en, this message translates to:
+  /// **'Beginner'**
+  String get levelBeginner;
+
+  /// No description provided for @levelIntermediate.
+  ///
+  /// In en, this message translates to:
+  /// **'Intermediate'**
+  String get levelIntermediate;
+
+  /// No description provided for @levelAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get levelAdvanced;
+
+  /// No description provided for @sortLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get sortLabel;
+
+  /// No description provided for @sortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get sortNewest;
+
+  /// No description provided for @sortTopRated.
+  ///
+  /// In en, this message translates to:
+  /// **'Top rated'**
+  String get sortTopRated;
+
+  /// No description provided for @sortPopular.
+  ///
+  /// In en, this message translates to:
+  /// **'Most popular'**
+  String get sortPopular;
+
+  /// No description provided for @sortPriceLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Price: low to high'**
+  String get sortPriceLow;
+
+  /// No description provided for @sortPriceHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Price: high to low'**
+  String get sortPriceHigh;
+
+  /// No description provided for @resetFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get resetFilters;
+
+  /// No description provided for @showResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get showResults;
+
+  /// No description provided for @tabAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get tabAll;
+
+  /// No description provided for @tabInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get tabInProgress;
+
+  /// No description provided for @tabCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get tabCompleted;
+
+  /// No description provided for @moreInCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'More in {category}'**
+  String moreInCategory(String category);
+
+  /// No description provided for @savedCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved courses'**
+  String get savedCourses;
+
+  /// No description provided for @saveCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Save course'**
+  String get saveCourse;
+
+  /// No description provided for @removeSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from saved'**
+  String get removeSaved;
+
+  /// No description provided for @noSavedCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing saved yet. Tap the bookmark on a course to keep it here.'**
+  String get noSavedCourses;
+
+  /// No description provided for @savedOnDeviceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this device only.'**
+  String get savedOnDeviceNote;
+
+  /// No description provided for @noneInTab.
+  ///
+  /// In en, this message translates to:
+  /// **'No courses here yet.'**
+  String get noneInTab;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

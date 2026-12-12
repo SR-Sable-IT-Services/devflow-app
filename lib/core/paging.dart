@@ -31,11 +31,12 @@ class PagedState<T> {
   final Object? moreError;
 
   PagedState<T> copyWith({
+    List<T>? items,
     bool? loadingMore,
     Object? moreError,
     bool clearError = false,
   }) => PagedState(
-    items: items,
+    items: items ?? this.items,
     nextPage: nextPage,
     last: last,
     loadingMore: loadingMore ?? this.loadingMore,

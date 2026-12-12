@@ -417,5 +417,39 @@
     }
   },
   "notAnswered": "Not answered",
-  "backToAttempts": "Back to attempts"
+  "backToAttempts": "Back to attempts",
+  "filterAndSort": "Filter and sort",
+  "priceLabel": "Price",
+  "priceAll": "All",
+  "priceFree": "Free",
+  "pricePaid": "Paid",
+  "levelLabel": "Level",
+  "levelBeginner": "Beginner",
+  "levelIntermediate": "Intermediate",
+  "levelAdvanced": "Advanced",
+  "sortLabel": "Sort by",
+  "sortNewest": "Newest",
+  "sortTopRated": "Top rated",
+  "sortPopular": "Most popular",
+  "sortPriceLow": "Price: low to high",
+  "sortPriceHigh": "Price: high to low",
+  "resetFilters": "Reset",
+  "showResults": "Done",
+  "tabAll": "All",
+  "tabInProgress": "In progress",
+  "tabCompleted": "Completed",
+  "moreInCategory": "More in {category}",
+  "savedCourses": "Saved courses",
+  "saveCourse": "Save course",
+  "removeSaved": "Remove from saved",
+  "noSavedCourses": "Nothing saved yet. Tap the bookmark on a course to keep it here.",
+  "savedOnDeviceNote": "Saved on this device only.",
+  "noneInTab": "No courses here yet.",
+  "@moreInCategory": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  }
 }

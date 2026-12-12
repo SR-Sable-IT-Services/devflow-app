@@ -42,6 +42,25 @@ class Course {
   /// The public web page for this course (also opens the app via App Links).
   String get shareUrl => '${AppConfig.siteUrl}/courses/$key';
 
+  /// For the on-device saved list (same keys as the server's JSON).
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'title': title,
+    'slug': slug,
+    'shortDescription': shortDescription,
+    'thumbnailUrl': thumbnailUrl,
+    'difficultyLevel': difficultyLevel,
+    'category': category,
+    'instructorName': instructorName,
+    'isFree': isFree,
+    'price': price,
+    'offerPrice': offerPrice,
+    'estimatedDurationMinutes': estimatedDurationMinutes,
+    'averageRating': averageRating,
+    'reviewCount': reviewCount,
+    'enrolledCount': enrolledCount,
+  };
+
   factory Course.fromJson(Map<String, dynamic> j) => Course(
     id: j['id'] as String,
     title: (j['title'] as String?) ?? '',

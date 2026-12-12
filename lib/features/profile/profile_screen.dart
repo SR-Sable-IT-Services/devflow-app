@@ -120,6 +120,12 @@ class ProfileScreen extends ConsumerWidget {
             onTap: () => context.push('/certificates'),
           ),
           ListTile(
+            leading: const Icon(Icons.bookmark_border),
+            title: Text(context.l10n.savedCourses),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/saved'),
+          ),
+          ListTile(
             leading: const Icon(Icons.logout),
             title: Text(context.l10n.signOut),
             onTap: () => ref.read(authProvider.notifier).logout(),
